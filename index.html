@@ -1,0 +1,1898 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NLP Exam Prep - TP1 a TP4</title>
+  <meta name="description" content="Site de revision NLP avec explications, exercices, simulations et mode examen pour TP1 a TP4.">
+  <style>
+    :root {
+      --bg: #09111f;
+      --bg-soft: #111c32;
+      --panel: rgba(13, 24, 43, 0.84);
+      --panel-strong: #13213b;
+      --text: #edf4ff;
+      --muted: #b8c7e3;
+      --accent: #f4b942;
+      --accent-2: #63d0c8;
+      --accent-3: #ef6f61;
+      --line: rgba(184, 199, 227, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: auto; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Trebuchet MS", "Segoe UI", "Gill Sans", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(244, 185, 66, 0.18), transparent 25%),
+        radial-gradient(circle at 80% 10%, rgba(99, 208, 200, 0.16), transparent 22%),
+        linear-gradient(180deg, #06101b 0%, var(--bg) 32%, #050b13 100%);
+    }
+    a { color: inherit; text-decoration: none; }
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding-bottom: 72px;
+    }
+    .hero, .section, .footer { position: relative; z-index: 1; }
+    .orb {
+      position: fixed;
+      inset: auto;
+      border-radius: 999px;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+      will-change: auto;
+    }
+    .orb-a { width: 220px; height: 220px; left: -50px; top: 120px; background: rgba(244, 185, 66, 0.22); }
+    .orb-b { width: 280px; height: 280px; right: -80px; top: 220px; background: rgba(99, 208, 200, 0.18); }
+    .orb-c { width: 180px; height: 180px; left: 12%; bottom: 6%; background: rgba(239, 111, 97, 0.16); }
+    .hero {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 40px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(8, 15, 28, 0.9);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #ffdb8a);
+      color: #111;
+      font-family: Georgia, serif;
+    }
+    .brand-text { color: var(--text); }
+    .navlinks { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .navlinks a {
+          <div class="mini" style="margin-top: 18px;">
+            <h4>Definition express</h4>
+            <p>${module.definition}</p>
+          </div>
+      border-radius: 999px;
+      color: var(--muted);
+      border: 1px solid transparent;
+      transition: 160ms ease;
+    }
+    .navlinks a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--line);
+    }
+          <div class="mini" style="margin-top: 18px;">
+            <h4>Courbe de lecture</h4>
+            <p>Cette courbe resume le chemin logique du TP: on part du brut, puis on monte vers l'analyse utile.</p>
+            ${renderBarChart(module.curve, 5)}
+          </div>
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .hero-copy, .hero-panel, .card, .lab, .glossary-card, .quiz-card, .footer, .intro-strip {
+      background: var(--panel);
+          <div class="mini" style="margin-top: 18px;">
+            <h4>QCM express melange</h4>
+            <p>Les questions ci-dessous sont melangees a chaque chargement pour t'entrainer sans memorisation d'ordre.</p>
+            <div class="exercises">
+              ${shuffledMiniQuiz.map((item) => `
+                <details>
+                  <summary>${item.q}</summary>
+                  <div class="answer">${item.a}</div>
+                </details>`).join("")}
+            </div>
+          </div>
+      box-shadow: var(--shadow);
+    }
+    .hero-copy { padding: 34px; border-radius: 32px; }
+    .eyebrow, .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 10px;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .hero-copy h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.4rem, 5vw, 4.9rem);
+      line-height: 0.98;
+    }
+    .hero-text {
+      margin: 18px 0 0;
+      max-width: 62ch;
+      color: var(--muted);
+      font-size: 1.04rem;
+      line-height: 1.7;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { color: #1a1306; background: linear-gradient(135deg, var(--accent), #ffd88a); }
+    .btn-secondary { color: var(--text); border-color: var(--line); background: rgba(255, 255, 255, 0.03); }
+    .hero-panel { display: grid; gap: 14px; padding: 24px; border-radius: 32px; }
+    .stat {
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .stat strong { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+    .stat span { color: var(--muted); line-height: 1.5; }
+    .section { margin-top: 34px; }
+    .section-head { margin-bottom: 18px; }
+    .section-head h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.55rem, 2.8vw, 2.5rem);
+    }
+    .section-head p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 78ch;
+    }
+    .intro-strip { padding: 24px; border-radius: 28px; }
+    .pill-grid, .modules-grid, .labs-grid, .glossary-grid { display: grid; gap: 16px; }
+    .pill-grid { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); margin-top: 20px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 14px;
+      border-radius: 999px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+    }
+    .modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { border-radius: 28px; padding: 22px; contain: layout style paint; }
+    .card-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #09111f;
+      background: linear-gradient(135deg, var(--accent), #ffe0a1);
+    }
+    .card h3 { margin: 12px 0 10px; font-size: 1.35rem; }
+    .card p, .card li, .lab p, .glossary-card p, .quiz-card p { color: var(--muted); line-height: 1.65; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+    .chip {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      font-size: 0.86rem;
+    }
+    .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .mini {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .mini h4 { margin: 0 0 8px; font-size: 1rem; }
+    .mini ul { margin: 0; padding-left: 18px; }
+    .mini li + li { margin-top: 6px; }
+    .exercises { display: grid; gap: 10px; margin-top: 18px; }
+    details {
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      overflow: hidden;
+    }
+    details summary { list-style: none; cursor: pointer; padding: 14px 16px; font-weight: 700; }
+    details summary::-webkit-details-marker { display: none; }
+    details .answer { padding: 0 16px 16px; color: var(--muted); }
+    .lab { border-radius: 28px; padding: 22px; }
+    .labs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lab-controls { display: grid; gap: 12px; }
+    textarea, select, button, input { font: inherit; }
+    textarea, select, input[type="text"] {
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(6, 10, 20, 0.62);
+      color: var(--text);
+      padding: 14px 16px;
+      outline: none;
+    }
+    textarea:focus, select:focus, input[type="text"]:focus {
+      border-color: rgba(99, 208, 200, 0.7);
+      box-shadow: 0 0 0 3px rgba(99, 208, 200, 0.16);
+    }
+    textarea { min-height: 140px; resize: vertical; }
+    .lab-actions, .quiz-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .lab-result, .quiz-result {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .result-title { margin: 0 0 8px; font-size: 1.02rem; }
+    .result-grid { display: grid; gap: 10px; }
+    .result-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+    .kv {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.06);
+      flex: 1 1 220px;
+    }
+    .kv strong { display: block; margin-bottom: 4px; }
+    .bar-chart { display: grid; gap: 10px; margin-top: 12px; }
+    .bar {
+      display: grid;
+      grid-template-columns: 140px 1fr 60px;
+      gap: 10px;
+      align-items: center;
+    }
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-2), #9ef1eb); }
+    .glossary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .glossary-card { border-radius: 24px; padding: 18px; }
+    .glossary-card h3 { margin: 0 0 8px; }
+    .quiz-app { display: grid; gap: 16px; }
+    .quiz-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .progress {
+      flex: 1 1 260px;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #ffe0a1);
+      transition: width 220ms ease;
+    }
+    .quiz-list { display: grid; gap: 14px; }
+    .quiz-card { border-radius: 24px; padding: 18px; }
+    .quiz-card h3 { margin: 0 0 12px; font-size: 1.06rem; }
+    .options { display: grid; gap: 10px; margin-top: 12px; }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+    }
+    .option input { margin-top: 2px; }
+    .option.correct { border-color: rgba(99, 208, 200, 0.7); background: rgba(99, 208, 200, 0.08); }
+    .option.wrong { border-color: rgba(239, 111, 97, 0.7); background: rgba(239, 111, 97, 0.08); }
+    .footer {
+      width: min(1180px, calc(100% - 32px));
+      margin: 36px auto 28px;
+      padding: 20px 24px;
+      border-radius: 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+    }
+    .footer p, .footer-note { color: var(--muted); margin: 6px 0 0; }
+    .hidden { display: none !important; }
+    .mini-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .mini-table th, .mini-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      text-align: left;
+      white-space: nowrap;
+      font-size: 0.92rem;
+    }
+    .mini-table th { color: var(--text); }
+    .filter-btn {
+      transition: all 160ms ease;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+    }
+    .filter-btn:hover {
+      background: rgba(255,255,255,0.06);
+      border-color: var(--line);
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent), #ffd88a);
+      color: #09111f;
+      font-weight: 700;
+      border-color: transparent;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #09111f;
+      background: linear-gradient(135deg, var(--accent), #ffe0a1);
+    }
+    .quiz-explanation {
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 12px;
+      background: rgba(99, 208, 200, 0.08);
+      border-left: 3px solid var(--accent-2);
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .quiz-card {
+         transition: opacity 160ms ease;
+         animation: none;
+         contain: layout style paint;
+    }
+    .exam-toolbar {
+      display: grid;
+      gap: 10px;
+      width: 100%;
+    }
+    .exam-toolbar-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-weight: 700;
+    }
+    .timer-pill.urgent {
+      border-color: rgba(239, 111, 97, 0.8);
+      background: rgba(239, 111, 97, 0.12);
+      color: #ffd0cc;
+    }
+    .anti-cheat-note {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border-left: 3px solid var(--accent);
+      background: rgba(244, 185, 66, 0.1);
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+    .guide-wrap {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.03);
+    }
+    .guide-step {
+      display: none;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+      padding: 14px;
+    }
+    .guide-step.active { display: block; }
+    .guide-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .guide-index {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @media print {
+      :root {
+        --text: #111;
+        --muted: #222;
+        --line: rgba(0, 0, 0, 0.16);
+      }
+      body {
+        color: #111 !important;
+        background: #fff !important;
+      }
+      .orb, .topbar, .hero, .intro-strip, #labs, #glossary, #trap-final, .footer, .quiz-actions, .anti-cheat-note {
+        display: none !important;
+      }
+      .section {
+        margin-top: 10px !important;
+      }
+      .quiz-card, .card, .quiz-result, .kv, .option {
+        background: #fff !important;
+        color: #111 !important;
+        border-color: rgba(0, 0, 0, 0.2) !important;
+        box-shadow: none !important;
+      }
+      .quiz-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .quiz-explanation {
+        display: none !important;
+      }
+      input[type="radio"] {
+        accent-color: #000;
+      }
+      #quiz {
+        display: block !important;
+      }
+      main {
+        width: 100% !important;
+      }
+    }
+    @media (max-width: 980px) {
+      .hero-grid, .modules-grid, .labs-grid, .glossary-grid { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+      .topbar, .footer { border-radius: 28px; flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .hero, .footer, main { width: min(100% - 20px, 1180px); }
+      .hero-copy, .hero-panel, .card, .lab, .glossary-card, .quiz-card, .intro-strip { padding: 18px; border-radius: 22px; }
+      .hero-copy h1 { line-height: 1.02; }
+      .bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+
+  <header class="hero">
+    <nav class="topbar">
+      <div class="brand">
+        <span class="brand-mark">NLP</span>
+        <span class="brand-text">Exam Prep</span>
+      </div>
+      <div class="navlinks">
+        <a href="#roadmap">TP</a>
+        <a href="#labs">Simulations</a>
+        <a href="#glossary">Glossaire</a>
+        <a href="#quiz">Mode examen</a>
+        <a href="mongodb.html">MongoDB Pro</a>
+      </div>
+    </nav>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Cours + TP + revision de derniere minute</p>
+        <h1>Prepare ton examen NLP avec un vrai parcours pedagogique, pas avec du blabla.</h1>
+        <p class="hero-text">
+          Le site couvre les 4 TP du dossier, les notions de cours, des exercices guidees, des simulations interactives
+          et un mode examen pour t'entrainer comme en conditions reelles.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#roadmap">Commencer la revision</a>
+          <a class="btn btn-secondary" href="#quiz">Aller au mode examen</a>
+          <a class="btn btn-secondary" href="mongodb.html">Revision MongoDB avancee</a>
+          <a class="btn btn-secondary" href="fiche_revision_finale_nlp_mongo.pdf" target="_blank" rel="noopener noreferrer">Fiche PDF finale</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel">
+        <div class="stat">
+          <strong>4 TP</strong>
+          <span>TP1 Introduction, TP2 Pretraitement, TP3 Sentiment, TP4 Vectorisation</span>
+        </div>
+        <div class="stat">
+          <strong>16+</strong>
+          <span>notions clefs expliquees avec exemples et interpretations</span>
+        </div>
+        <div class="stat">
+          <strong>3 simulations</strong>
+          <span>pretraitement, sentiment, vectorisation + embeddings</span>
+        </div>
+        <div class="stat">
+          <strong>1 quiz</strong>
+          <span>entrainement type examen avec score et correction</span>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main>
+    <section class="section intro-strip">
+      <div class="section-head">
+        <p class="section-kicker">Mode revision</p>
+        <h2>Ce que tu dois absolument maitriser</h2>
+      </div>
+      <div class="pill-grid">
+        <span class="pill">Morphologie</span>
+        <span class="pill">Syntaxe</span>
+        <span class="pill">Discours</span>
+        <span class="pill">Semantique</span>
+        <span class="pill">Pretraitement</span>
+        <span class="pill">TF-IDF</span>
+        <span class="pill">BoW</span>
+        <span class="pill">Word2Vec</span>
+        <span class="pill">POS tagging</span>
+        <span class="pill">NER</span>
+        <span class="pill">Confusion matrix</span>
+        <span class="pill">LSA</span>
+      </div>
+    </section>
+
+    <section class="section" id="nlp-foundation">
+      <div class="section-head">
+        <p class="section-kicker">Debutant total</p>
+        <h2>Si tu pars de zero, voici comment comprendre NLP sans te perdre</h2>
+        <p>Lis ce bloc comme une progression de cours. L'objectif est de comprendre le "pourquoi" avant les outils. Une fois cette logique acquise, les TP deviennent faciles a suivre.</p>
+      </div>
+      <div class="modules-grid">
+        <article class="card">
+          <span class="badge">ETAPE 1</span>
+          <h3>Le probleme que NLP essaye de resoudre</h3>
+          <p>Un ordinateur ne comprend pas le langage humain naturellement. NLP sert a transformer une phrase en structure lisible par machine.</p>
+          <div class="card-grid">
+            <div class="mini">
+              <h4>Exemple simple</h4>
+              <ul>
+                <li>Texte brut: "Les etudiants aiment le NLP"</li>
+                <li>Apres tokenisation: [les, etudiants, aiment, le, nlp]</li>
+                <li>Apres analyse: roles grammaticaux + sens</li>
+              </ul>
+            </div>
+            <div class="mini">
+              <h4>Ce que tu dois retenir</h4>
+              <ul>
+                <li>NLP = transformer le texte en donnees exploitables.</li>
+                <li>Chaque etape reduit l'ambiguite.</li>
+                <li>Les modeles apprennent mieux sur texte propre.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="badge">ETAPE 2</span>
+          <h3>Pipeline complet de comprehension (comme dans les TP)</h3>
+          <p>Le meme schema revient partout: nettoyer, structurer, vectoriser, apprendre, evaluer. C'est la colonne vertebrale du cours.</p>
+          <div class="chips">
+            <span class="chip">Nettoyage</span>
+            <span class="chip">Tokenisation</span>
+            <span class="chip">Lemmatisation</span>
+            <span class="chip">Vectorisation</span>
+            <span class="chip">Classification</span>
+            <span class="chip">Evaluation</span>
+          </div>
+          <div class="mini" style="margin-top: 14px;">
+            <h4>Lecture TP par TP</h4>
+            <ul>
+              <li>TP1: comprendre la structure linguistique (morpho/syntaxe/semantique).</li>
+              <li>TP2: nettoyer correctement le texte brut.</li>
+              <li>TP3: predire le sentiment avec TF-IDF + classifieur.</li>
+              <li>TP4: representer le sens avec BoW, LSA, Word2Vec.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="badge">ETAPE 3</span>
+          <h3>Comment raisonner en examen</h3>
+          <p>Un bon raisonnement vaut plus qu'une definition recitee. Justifie toujours ton choix de methode selon les donnees.</p>
+          <div class="card-grid">
+            <div class="mini">
+              <h4>Question type</h4>
+              <p>"Corpus petit et bruite: BoW, TF-IDF ou Word2Vec ?"</p>
+            </div>
+            <div class="mini">
+              <h4>Reponse attendue</h4>
+              <p>TF-IDF souvent plus robuste et interpretable sur petit corpus supervise; Word2Vec devient puissant avec plus de donnees contexte.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="badge">CHECKLIST</span>
+          <h3>A la fin de cette page, tu dois savoir</h3>
+          <ul>
+            <li>Expliquer la difference entre stemming et lemmatisation.</li>
+            <li>Dire pourquoi TF-IDF est souvent meilleur que BoW.</li>
+            <li>Lire une matrice de confusion et expliquer precision/recall/F1.</li>
+            <li>Comparer CBOW et Skip-gram avec un exemple.</li>
+            <li>Choisir une methode selon la taille et la qualite du corpus.</li>
+          </ul>
+        </article>
+      </div>
+
+      <article class="guide-wrap">
+        <p class="section-kicker">Parcours debutant guide</p>
+        <h3 style="margin: 4px 0 10px;">Version pas a pas: suis les etapes dans l'ordre</h3>
+        <div class="guide-step active" data-nlp-step="0">
+          <h4>Etape 1: Comprendre le texte comme donnee</h4>
+          <p>Objectif: transformer une phrase en unites. On commence par la tokenisation et la normalisation.</p>
+          <ul>
+            <li>Question a se poser: qu'est-ce qui est utile pour le modele ?</li>
+            <li>Action: enlever bruit (ponctuation, stopwords si pertinent).</li>
+            <li>Resultat attendu: texte propre et comparable.</li>
+          </ul>
+        </div>
+        <div class="guide-step" data-nlp-step="1">
+          <h4>Etape 2: Extraire la structure linguistique</h4>
+          <p>Objectif: ajouter de la structure (POS, lemmes, dependances, entites).</p>
+          <ul>
+            <li>Question: ce mot est-il nom, verbe, entite ?</li>
+            <li>Action: analyser avec outils NLP (spaCy/NLTK selon TP).</li>
+            <li>Resultat attendu: texte interpretable au-dela du simple comptage.</li>
+          </ul>
+        </div>
+        <div class="guide-step" data-nlp-step="2">
+          <h4>Etape 3: Transformer en vecteurs et apprendre</h4>
+          <p>Objectif: passer du texte a des nombres (BoW/TF-IDF/embeddings), puis entrainer un modele.</p>
+          <ul>
+            <li>Question: corpus petit ou grand ? interpretable ou semantique profonde ?</li>
+            <li>Action: choisir representation + modele adapte.</li>
+            <li>Resultat attendu: prediction + score mesurable.</li>
+          </ul>
+        </div>
+        <div class="guide-step" data-nlp-step="3">
+          <h4>Etape 4: Evaluer et expliquer</h4>
+          <p>Objectif: lire precision/recall/F1 et expliquer les erreurs. C'est la competence examen la plus importante.</p>
+          <ul>
+            <li>Question: ou le modele se trompe et pourquoi ?</li>
+            <li>Action: relire confusion matrix + exemples mal classes.</li>
+            <li>Resultat attendu: plan d'amelioration concret.</li>
+          </ul>
+        </div>
+        <div class="guide-controls">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="nlp-prev">Precedent</button>
+            <button class="btn btn-primary" id="nlp-next">Suivant</button>
+          </div>
+          <div class="guide-index" id="nlp-guide-index">Etape 1 / 4</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="roadmap">
+      <div class="section-head">
+        <p class="section-kicker">Parcours du cours</p>
+        <h2>Les 4 TP du dossier, remis au propre pour revision rapide</h2>
+        <p>Chaque bloc resume l'objectif, les notions a retenir, les exercices reellement presents dans les notebooks et la lecture attendue.</p>
+      </div>
+      <div id="modules" class="modules-grid"></div>
+    </section>
+
+    <section class="section" id="labs">
+      <div class="section-head">
+        <p class="section-kicker">Simulations interactives</p>
+        <h2>Teste les idees du cours avec des mini-labos en direct</h2>
+        <p>Ces simulations sont pedagogiques: elles reproduisent les effets des TP avec les donnees du dossier et te montrent quoi observer.</p>
+      </div>
+      <div id="labs-grid" class="labs-grid"></div>
+    </section>
+
+    <section class="section" id="glossary">
+      <div class="section-head">
+        <p class="section-kicker">Fiche express</p>
+        <h2>Glossaire de revision pour ne rien confondre le jour de l'examen</h2>
+      </div>
+      <div id="glossary-grid" class="glossary-grid"></div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <p class="section-kicker">Mode examen</p>
+        <h2>Quiz d'entrainement avec correction automatique</h2>
+        <p>Reponds sans regarder les corrections, corrige, puis relis les explications pour consolider tes acquis.</p>
+      </div>
+      <div id="quiz-app" class="quiz-app"></div>
+    </section>
+
+    <section class="section" id="trap-final">
+      <div class="section-head">
+        <p class="section-kicker">Exercice piege final</p>
+        <h2>Question tres avancee pour verifier que tu sais vraiment raisonner</h2>
+      </div>
+      <article class="card">
+        <span class="badge">PIEGE</span>
+        <h3>On te donne un corpus tres petit, tres bruyant, avec beaucoup de mots rares. Tu dois choisir entre BoW, TF-IDF, LSA et Word2Vec pour obtenir la meilleure representation avant un classifieur lineaire. Quel choix est le plus defensible et pourquoi ?</h3>
+        <details open>
+          <summary>Réponse attendue</summary>
+          <div class="answer">
+            Le choix le plus defensible est souvent TF-IDF, surtout avec un petit corpus supervise et un classifieur lineaire, parce que c'est robuste, interpretable et moins dependant d'un gros volume de donnees.
+            BoW est trop brut, LSA peut lisser des nuances utiles, et Word2Vec peut devenir fragile si le corpus est trop petit pour apprendre de bons embeddings.
+            Le piege est de croire que Word2Vec est toujours superieur: sur un faible volume, TF-IDF reste souvent plus fiable.
+          </div>
+        </details>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>NLP Exam Prep</strong>
+      <p>Site statique optimisable pour GitHub Pages via GitHub Actions.</p>
+    </div>
+    <div class="footer-note">Concu pour revision rapide, comprehension profonde et entrainement a l'examen.</div>
+  </footer>
+
+  <script>
+    const modules = [
+      {
+        id: "tp1",
+        label: "TP1",
+        title: "Introduction au NLP",
+        summary:
+          "Morphologie, syntaxe, discours et semantique avec spaCy. Le TP montre comment lire une phrase comme un objet linguistique et pas seulement comme une suite de mots.",
+        definition: "Le NLP fait lire, structurer et comparer le langage humain par des modeles ou des regles; le point cle est de transformer le texte en une structure interpretable.",
+        focus: ["Morphologie", "Syntaxe", "Discours", "Semantique"],
+        curve: [
+          { label: "Texte brut", value: 1 },
+          { label: "Tokens", value: 2 },
+          { label: "POS", value: 3 },
+          { label: "Dependances", value: 4 },
+          { label: "Entites", value: 5 },
+        ],
+        objectives: [
+          "Comprendre la difference entre token, lemme, partie du discours et entite nommee.",
+          "Lire un arbre de dependances et expliquer ce qu'il represente.",
+          "Segmenter un texte en phrases et justifier cette etape.",
+          "Identifier les entites nommees dans une phrase courte.",
+        ],
+        concepts: [
+          "Analyse morphologique = attributs internes du mot: forme, POS, traits grammaticaux.",
+          "Arbre syntaxique = relations entre mots, dependances et roles.",
+          "Analyse du discours = separation en phrases et structure globale du texte.",
+          "Analyse semantique = sens, entites et interpretation du contexte.",
+        ],
+        exercises: [
+          {
+            question: "Exercice 1: analyser morphologiquement 'Les etudiants travaillent serieusement'.",
+            answer:
+              "On doit observer le token, la categorie grammaticale et les traits morphologiques. L'idee cle est que chaque mot porte un role linguistique precis, par exemple pluriel, verbe conjugué ou adverbe.",
+          },
+          {
+            question: "Exercice 2: que montre `displacy.render(doc, style=\"dep\")` ?",
+            answer:
+              "La visualisation affiche les dependances syntaxiques. Elle permet de voir quel mot depend de quel autre mot et comment la phrase est structuree.",
+          },
+          {
+            question: "Exercice 3: pourquoi `doc.sents` et `doc.ents` sont utiles ?",
+            answer:
+              "`doc.sents` decoupe le texte en phrases. `doc.ents` extrait les entites nommees comme des personnes, lieux ou dates. Ce sont deux operations essentielles pour preparer l'analyse plus fine du texte.",
+          },
+        ],
+        miniQuiz: [
+          { q: "Dans TP1, quelle etape aide a lire la grammaire d'une phrase ?", a: "Le POS tagging et l'analyse syntaxique." },
+          { q: "Quel outil affiche un arbre de dependances ?", a: "DisplaCy avec le style dep." },
+          { q: "Pourquoi decouper en phrases ?", a: "Pour mieux analyser la structure et le contexte." },
+        ],
+        takeaway:
+          "Si tu sais expliquer tokenisation, POS, dependances et entites nommees avec un exemple concret, tu as deja le coeur du TP1.",
+      },
+      {
+        id: "tp2",
+        label: "TP2",
+        title: "Pretraitement du texte avec NLTK",
+        summary:
+          "Nettoyage, tokenisation, stopwords, normalisation, stemming, lemmatisation, POS tagging et NER sur un corpus bruité.",
+        definition: "Le pretraitement transforme le texte brut en une version plus propre et plus stable pour les etapes de vectorisation et de classification.",
+        focus: ["Nettoyage", "Stopwords", "Stemming", "Lemmatization", "POS / NER"],
+        curve: [
+          { label: "Brut", value: 1 },
+          { label: "Nettoye", value: 2 },
+          { label: "Tokens", value: 3 },
+          { label: "Stopwords", value: 4 },
+          { label: "Lemmes", value: 5 },
+        ],
+        objectives: [
+          "Transformer un corpus brut en corpus exploitable.",
+          "Supprimer balises HTML, ponctuation et bruit textuel.",
+          "Comparer stemming et lemmatisation.",
+          "Comprendre le role des etiquettes POS et de la reconnaissance d'entites.",
+        ],
+        concepts: [
+          "Nettoyage = suppression du bruit (HTML, URL, emojis, ponctuation).",
+          "Tokenisation = decoupage en unites lexicales.",
+          "Stopwords = mots frequents souvent peu informatifs.",
+          "Stemming = reduction heuristique des formes.",
+          "Lemmatization = forme canonique, plus propre linguistiquement.",
+        ],
+        exercises: [
+          {
+            question: "Exercice 0: quels problemes contient le corpus pedagogique ?",
+            answer:
+              "On observe des balises HTML, des dates, des nombres, des emoticones, des marques propres, de la ponctuation et des ambiguities comme 'Orange' marque ou couleur.",
+          },
+          {
+            question: "Exercice 3: que remarques-tu entre stemming et lemmatisation ?",
+            answer:
+              "Le stemming coupe de facon plus agressive et peut produire des racines non naturelles. La lemmatisation conserve une forme canonique plus lisible et souvent plus interpretable.",
+          },
+          {
+            question: "Exercice 6: pourquoi utiliser POS tagging avant NER ?",
+            answer:
+              "Le POS tagging aide a identifier le role grammatical des mots et sert souvent de base a des taches plus riches comme la NER. Les deux etapes rendent l'analyse plus structuree.",
+          },
+          {
+            question: "Exercice 8: comparer NLTK POS, HMM et CRF.",
+            answer:
+              "NLTK POS est rapide pour un diagnostic initial. HMM modele une suite d'etiquettes de facon probabiliste. CRF exploite mieux le contexte local et donne souvent une meilleure robustesse.",
+          },
+        ],
+        miniQuiz: [
+          { q: "Quel est le premier gros gain du pretraitement ?", a: "Repartir d'un texte plus propre et plus comparable." },
+          { q: "Stemming ou lemmatisation: lequel est le plus linguistique ?", a: "La lemmatisation." },
+          { q: "A quoi servent les stopwords ?", a: "A retirer des mots frequents peu informatifs." },
+        ],
+        takeaway:
+          "Le TP2 est le vrai pont entre texte brut et modele machine learning. Le correcteur attend surtout que tu saches justifier chaque nettoyage.",
+      },
+      {
+        id: "tp3",
+        label: "TP3",
+        title: "Analyse de sentiment",
+        summary:
+          "Pipeline complet de sentiment analysis: chargement, pretraitement, vectorisation TF-IDF, apprentissage et evaluation.",
+        definition: "L'analyse de sentiment cherche a transformer un avis en polarite exploitable par un modele: positif, negatif ou neutre.",
+        focus: ["TF-IDF", "Logistic Regression", "Matrice de confusion", "Precision/Recall"],
+        curve: [
+          { label: "Brut", value: 1 },
+          { label: "TF-IDF", value: 2 },
+          { label: "Modele", value: 3 },
+          { label: "Precision", value: 4 },
+          { label: "F1", value: 5 },
+        ],
+        objectives: [
+          "Construire une colonne nettoyee prete pour la vectorisation.",
+          "Entrainer un classifieur lineaire sur des documents de sentiment.",
+          "Lire un rapport de classification et une matrice de confusion.",
+          "Identifier les leviers d'amelioration du modele.",
+        ],
+        concepts: [
+          "TF-IDF = pondération qui valorise les termes discriminants.",
+          "Logistic Regression = classifieur lineaire efficace en NLP.",
+          "Accuracy = vue globale mais pas suffisante seule.",
+          "Precision / Recall / F1 = lecture plus fine par classe.",
+          "Matrice de confusion = erreurs de prediction visibles en un coup d'oeil.",
+        ],
+        exercises: [
+          {
+            question: "Question 1: que doit contenir le fichier `data.csv` ?",
+            answer:
+              "Les colonnes `text` et `label` sont attendues. Le label vaut 0 ou 1 pour representer la polarite du texte.",
+          },
+          {
+            question: "Question 2: pourquoi nettoyer avant TF-IDF ?",
+            answer:
+              "Le nettoyage evite que le bruit domine les vecteurs. On garde davantage les mots utiles pour la classification.",
+          },
+          {
+            question: "Question 3: comment lire la matrice de confusion ?",
+            answer:
+              "La diagonale correspond aux bonnes predictions. Les cases hors diagonale montrent les faux positifs et faux negatifs.",
+          },
+        ],
+        miniQuiz: [
+          { q: "Pourquoi TF-IDF est-il utile ici ?", a: "Il valorise les termes discriminants." },
+          { q: "Que lire sur une matrice de confusion ?", a: "Les bonnes predictions et les erreurs entre classes." },
+          { q: "Pourquoi l'accuracy seule est-elle insuffisante ?", a: "Parce qu'elle peut masquer un desequilibre entre classes." },
+        ],
+        takeaway:
+          "Si tu sais expliquer pourquoi TF-IDF aide le classifieur et comment lire precision/recall/F1, tu es solide sur TP3.",
+      },
+      {
+        id: "tp4",
+        label: "TP4",
+        title: "Representation et vectorisation",
+        summary:
+          "BoW, TF-IDF, reduction de dimension et Word2Vec pour comparer representations sparse et dense.",
+        definition: "Une representation vectorielle convertit le langage en vecteurs pour permettre comparaison, calcul et projection geometrique.",
+        focus: ["BoW", "TF-IDF", "LSA", "Word2Vec", "PCA"],
+        curve: [
+          { label: "BoW", value: 1 },
+          { label: "TF-IDF", value: 2 },
+          { label: "LSA", value: 3 },
+          { label: "CBOW", value: 4 },
+          { label: "PCA", value: 5 },
+        ],
+        objectives: [
+          "Comprendre comment transformer du texte en vecteurs numeriques.",
+          "Comparer les frequences brutes et les poids TF-IDF.",
+          "Visualiser les documents en dimension reduite avec LSA.",
+          "Expliquer CBOW, Skip-gram et les notions de similarite sémantique.",
+        ],
+        concepts: [
+          "BoW = frequences de mots sans ordre global.",
+          "TF-IDF = frequence locale + rarete globale.",
+          "LSA = projection sur des themes latents.",
+          "CBOW = predire le mot central a partir du contexte.",
+          "Skip-gram = predire le contexte a partir du mot central.",
+        ],
+        exercises: [
+          {
+            question: "Exercice 1: comparer les vecteurs BoW et TF-IDF.",
+            answer:
+              "BoW compte simplement les occurrences. TF-IDF donne plus de poids aux mots discriminants et moins de poids aux mots trop frequents.",
+          },
+          {
+            question: "Exercice 4: que fait la fonction `similarity` dans Word2Vec ?",
+            answer:
+              "Elle mesure la proximite entre deux vecteurs, en general avec la similarite cosinus. Plus la valeur est proche de 1, plus les mots sont proches.",
+          },
+          {
+            question: "Exercice 5: que montre `most_similar` ?",
+            answer:
+              "La fonction retourne les mots les plus proches du mot requete dans l'espace d'embeddings. Elle sert a explorer la qualite semantique du modele.",
+          },
+        ],
+        miniQuiz: [
+          { q: "BoW garde-t-il l'ordre des mots ?", a: "Non, il garde surtout les frequences." },
+          { q: "LSA repose-t-il sur une decomposition matricielle ?", a: "Oui, via une forme de SVD." },
+          { q: "Pourquoi Word2Vec est-il plus semantique que BoW ?", a: "Parce qu'il apprend des voisinages de contexte." },
+        ],
+        takeaway:
+          "Le TP4 sert a relier representation vectorielle et lecture semantique. C'est le chapitre ou il faut savoir comparer les methodes proprement.",
+      },
+    ];
+
+    const glossary = [
+      { term: "Tokenisation", definition: "Decoupage du texte en mots, sous-mots ou phrases selon la tache." },
+      { term: "Stopwords", definition: "Mots frequents peu informatifs que l'on retire souvent avant la vectorisation." },
+      { term: "Stemming", definition: "Reduction heuristique d'un mot vers une racine plus courte." },
+      { term: "Lemmatization", definition: "Retour a la forme canonique d'un mot." },
+      { term: "POS tagging", definition: "Etiquetage de la categorie grammaticale de chaque mot." },
+      { term: "NER", definition: "Detection d'entites nommees comme personnes, lieux, organisations ou dates." },
+      { term: "BoW", definition: "Representation par frequences brutes de mots." },
+      { term: "TF-IDF", definition: "Representation qui valorise les termes rares mais utiles." },
+      { term: "LSA", definition: "Projection qui extrait des dimensions latentes a partir de TF-IDF." },
+      { term: "CBOW", definition: "Word2Vec qui predit le mot central a partir du contexte." },
+      { term: "Skip-gram", definition: "Word2Vec qui predit le contexte a partir du mot central." },
+      { term: "Confusion matrix", definition: "Table qui compare les classes reelles et predites." },
+    ];
+
+    const quizQuestions = [
+      // TP1: Introduction au NLP - Facile
+      { tp: "TP1", difficulty: "facile", q: "Quel est l'objectif principal de la tokenisation ?", options: ["Compter les mots", "Decouper le texte en tokens", "Supprimer les verbes", "Traduire le texte"], answer: 1, explanation: "La tokenisation divise le texte en unites lexicales (tokens) pour le traitement ulterieur." },
+      { tp: "TP1", difficulty: "facile", q: "Que represente POS dans spaCy ?", options: ["Part Of Speech", "Partie Ou Segment", "Position Or Size", "Protocol Of Safety"], answer: 0, explanation: "POS (Part Of Speech) etiquete la categorie grammaticale de chaque mot (nom, verbe, adjectif, etc)." },
+      { tp: "TP1", difficulty: "facile", q: "Que contient `doc.sents` dans spaCy ?", options: ["Les sentiments du texte", "Les phrases du texte", "Les stopwords", "Les nombres"], answer: 1, explanation: "`doc.sents` segmente le document en phrases pour analyser la structure du texte." },
+      { tp: "TP1", difficulty: "facile", q: "Qu'est-ce qu'une entite nommee (NER) ?", options: ["Une entite conceptuelle", "Un mot frequente", "Une entite specifique comme une personne ou un lieu", "Un nombre du texte"], answer: 2, explanation: "La NER identifie et classe les entites nommees: personnes (PERSON), lieux (LOC), organisations (ORG), dates (DATE), etc." },
+      // TP1: Introduction au NLP - Moyen
+      { tp: "TP1", difficulty: "moyen", q: "Quelle difference existe entre une phrase et une phrase simplement par decoupe texte ?", options: ["Aucune", "La phrase a une structure grammaticale complete", "Seule la longueur compte", "Depend de la langue"], answer: 1, explanation: "Une phrase linguistique a une structure complete avec verbe conjugue, alors qu'une decoupe texte est arbitraire." },
+      { tp: "TP1", difficulty: "moyen", q: "Pourquoi les dependances syntaxiques sont importantes en NLP ?", options: ["Pour compter les mots", "Pour comprendre les relations entre les mots", "Pour faire des statistiques", "Pour traduire"], answer: 1, explanation: "Les dependances montrent comment les mots se relient : qui est le sujet, qui est l'objet, etc." },
+      { tp: "TP1", difficulty: "moyen", q: "En analyse semantique, qu'est-ce qu'un lemme ?", options: ["Un mot rare", "La forme canonique d'un mot", "Un synonyme", "Un mot compose"], answer: 1, explanation: "Le lemme est la forme de base d'un mot. Par exemple, 'manger', 'mangeons', 'mangera' ont tous le lemme 'manger'." },
+      // TP1: Introduction au NLP - Difficile
+      { tp: "TP1", difficulty: "difficile", q: "Comment distinguer morphologie, syntaxe et semantique dans une phrase ?", options: ["C'est la meme chose", "Morpho=forme, Syntaxe=ordre, Semantique=sens", "Morpho=sens, Syntaxe=forme, Semantique=ordre", "Aucune difference significative"], answer: 1, explanation: "Morphologie etude la forme des mots, Syntaxe l'ordre et les relations, Semantique le sens et l'interpretation." },
+      { tp: "TP1", difficulty: "difficile", q: "Quelle est la relation entre tokens et lemmes pour le traitement NLP ?", options: ["Aucune", "Les tokens sont les formes brutes, les lemmes leur forme canonique", "C'est l'inverse", "Les tokens et lemmes sont identiques"], answer: 1, explanation: "Les tokens sont extraits du texte brut, les lemmes normalisent les tokens a leur forme de base pour une meilleure generalisation." },
+      // TP2: Pretraitement - Facile
+      { tp: "TP2", difficulty: "facile", q: "Quel est l'objectif principal du pretraitement NLP ?", options: ["Augmenter le bruit", "Transformer du texte brut en donnees exploitables", "Supprimer tous les mots", "Ajouter du contenu"], answer: 1, explanation: "Le pretraitement nettoie et normalise le texte pour en faire un input de qualite pour les modeles ML." },
+      { tp: "TP2", difficulty: "facile", q: "Que sont les stopwords ?", options: ["Des mots errones", "Des mots frequents peu informatifs", "Des mots tres longs", "Des mots sans voyelle"], answer: 1, explanation: "Les stopwords (the, a, de, le) sont peu discriminants et sont souvent supprimes pour reduire le bruit." },
+      { tp: "TP2", difficulty: "facile", q: "Quel est l'avantage de normaliser le texte (minuscules, suppression ponctuation) ?", options: ["Aucun", "Reduire les variations inutiles et homogeneiser les donnees", "Augmenter la taille du corpus", "Rendre le texte ille"], answer: 1, explanation: "La normalisation ensure que 'Test', 'test', 'TEST' sont traites de la meme maniere." },
+      { tp: "TP2", difficulty: "facile", q: "Qu'est-ce que le stemming ?", options: ["L'extraction de sens", "La reduction d'un mot a sa racine (heuristique)", "L'elimination de balises HTML", "La conversion en majuscules"], answer: 1, explanation: "Le stemming coupe les suffixes des mots. Par ex, 'running', 'runs', 'runner' deviennent 'run'." },
+      // TP2: Pretraitement - Moyen
+      { tp: "TP2", difficulty: "moyen", q: "Difference entre stemming et lemmatisation ?", options: ["Aucune", "Stemming heuristique, lemmatisation linguistique et canonique", "Lemmatisation plus rapide", "Stemming plus precis"], answer: 1, explanation: "Stemming tronque mecaniquement (peut creer 'cabl' de 'cable'). Lemmatisation retourne la forme canonique ('cabale' reste 'cabale')." },
+      { tp: "TP2", difficulty: "moyen", q: "Pourquoi faire du POS tagging avant de tokenizer ?", options: ["Pour rien", "Pour comprendre le role grammatical des tokens", "Pour traduire", "Pour augmenter la taille"], answer: 1, explanation: "Le POS tagging aide a identifier le contexte et le role des mots, ce qui enrichit l'analyse textuelle." },
+      { tp: "TP2", difficulty: "moyen", q: "Qu'est-ce que la NER (Named Entity Recognition) detect ?", options: ["Tous les mots", "Les mots frequents", "Les entites specifiques (personnes, lieux, orgs, dates)", "Les stopwords"], answer: 2, explanation: "La NER trouve et classe les entites nommees : 'Jean Dupont' (PERSON), 'Paris' (LOC), 'UNESCO' (ORG), etc." },
+      // TP2: Pretraitement - Difficile
+      { tp: "TP2", difficulty: "difficile", q: "Pourquoi les HMM et CRF donnent des resultats differents pour le POS tagging ?", options: ["Aucune raison", "HMM modelise markov, CRF exploite mieux le contexte local", "Aucune difference mathematique", "Depend de la langue"], answer: 1, explanation: "HMM assume Markov (dependance courte), CRF (Conditional Random Fields) capture des dependances plus complexes et non-locales." },
+      { tp: "TP2", difficulty: "difficile", q: "Quel est l'impact de la suppression des stopwords sur la vectorisation ?", options: ["Augmente le bruit", "Reduit la dimensionalite et concentre l'info discriminante", "Aucun impact", "Rend les resultats plus mauvais"], answer: 1, explanation: "Supprimer les stopwords reduit les dimensions inutiles et permet au modele de se concentrer sur les termes informatifs." },
+      // TP3: Sentiment Analysis - Facile
+      { tp: "TP3", difficulty: "facile", q: "Quel est l'objectif de l'analyse de sentiment ?", options: ["Compter les mots", "Determiner la polarite (positif/negatif) d'un texte", "Trouver les verbes", "Traduire le texte"], answer: 1, explanation: "L'analyse de sentiment classe les textes selon leur polarite (positif, negatif, neutre)." },
+      { tp: "TP3", difficulty: "facile", q: "Qu'est-ce que TF-IDF ?", options: ["Un stemmer", "Une ponderation qui valorise les termes discriminants", "Une matrice de confusion", "Un synonyme"], answer: 1, explanation: "TF-IDF combine la frequence locale (TF) et la rarete globale (IDF) pour obtenir un poids qui capture l'importance relative d'un terme." },
+      { tp: "TP3", difficulty: "facile", q: "Qu'est-ce que la precision en classification ?", options: ["Le total de bonnes reponses", "Le ratio de predictions positives correctes sur toutes les predictions positives", "Le nombre d'erreurs", "La taille du corpus"], answer: 1, explanation: "Precision = TP / (TP + FP). C'est le ratio des vrais positifs parmi toutes les predictions positives." },
+      { tp: "TP3", difficulty: "facile", q: "Qu'est-ce que le recall en classification ?", options: ["La repetition", "Le ratio d'elements positifs corrects trouves sur tous les positifs reels", "La taille des donnees", "Le temps d'execution"], answer: 1, explanation: "Recall = TP / (TP + FN). C'est le ratio des vrais positifs qu'on a correctement identifies." },
+      // TP3: Sentiment Analysis - Moyen
+      { tp: "TP3", difficulty: "moyen", q: "Pourquoi TF-IDF est souvent mieux que BoW pour la classification ?", options: ["Aucune raison", "TF-IDF valorise les termes rares mais informatifs", "BoW est plus simple", "Aucune difference"], answer: 1, explanation: "BoW compte brut, TF-IDF pondere. Les termes rares souvent plus discriminants pour la classification." },
+      { tp: "TP3", difficulty: "moyen", q: "Que montre la F1-score ?", options: ["Une moyenne simple", "L'harmonie entre precision et recall", "Le nombre de documents", "La taille du vocabulaire"], answer: 1, explanation: "F1 = 2 * (Precision * Recall) / (Precision + Recall). C'est une moyenne harmonique qui equilibre les deux." },
+      { tp: "TP3", difficulty: "moyen", q: "Pourquoi la Logistic Regression est populaire en NLP ?", options: ["Pas de raison", "Efficace, rapide, interpretable et lineaire", "Plus lent que les autres", "Ne fonctionne qu'en classification binaire"], answer: 1, explanation: "LR est l'or miner de NLP : rapide, efficace, interpretable (on peut voir les poids des features)." },
+      // TP3: Sentiment Analysis - Difficile
+      { tp: "TP3", difficulty: "difficile", q: "Comment interpreter une matrice de confusion 2x2 pour sentiment ?", options: ["Aucune utilite", "Diagonale=bonnes predictions, hors-diag=erreurs par type", "Juste un nombre", "Independant de la tache"], answer: 1, explanation: "Diagonale montre TP et TN, hors-diag montre FP et FN. On peut voir si le modele confond positif/negatif." },
+      { tp: "TP3", difficulty: "difficile", q: "Quel est le compromis entre precision et recall ?", options: ["Aucun", "Augmenter l'un diminue souvent l'autre selon le threshold", "Ils sont independants", "Toujours identiques"], answer: 1, explanation: "En changeant le seuil de decision, on peut augmenter precision au detriment du recall (ou vice-versa). C'est un compromis classique." },
+      // TP4: Vectorisation - Facile
+      { tp: "TP4", difficulty: "facile", q: "Qu'est-ce que le BoW (Bag of Words) ?", options: ["Un sac reel", "Une representation par frequences brutes de mots", "Une technique de traduction", "Un type de stopword"], answer: 1, explanation: "BoW compte combien de fois chaque mot apparait dans un document, en ignorant l'ordre et la syntaxe." },
+      { tp: "TP4", difficulty: "facile", q: "Quelle information perd-on avec BoW ?", options: ["L'ordre des mots et les relations", "Rien", "Juste la ponctuation", "Les nombres"], answer: 0, explanation: "BoW perd l'ordre et la structure. 'Je t'aime' et 'tu m'aimes' ont le meme BoW." },
+      { tp: "TP4", difficulty: "facile", q: "Qu'est-ce que LSA en dimension reduction ?", options: ["Une matrice", "Une projection qui extrait des themes latents via SVD", "Un stemmer", "Un type de normalisation"], answer: 1, explanation: "LSA (Latent Semantic Analysis) projette TF-IDF en bas dimension via SVD pour trouver des themes caches." },
+      { tp: "TP4", difficulty: "facile", q: "Qu'est-ce que CBOW dans Word2Vec ?", options: ["Une marque", "Predire le mot central a partir du contexte", "Predire le contexte", "Un type de stemming"], answer: 1, explanation: "CBOW (Continuous Bag of Words) prend les mots autour et predit le mot central." },
+      // TP4: Vectorisation - Moyen
+      { tp: "TP4", difficulty: "moyen", q: "Difference entre CBOW et Skip-gram ?", options: ["Aucune", "CBOW predit centre, Skip-gram predit contexte", "CBOW plus rapide", "Skip-gram pour sequences courtes"], answer: 1, explanation: "CBOW : contexte -> centre. Skip-gram : centre -> contexte. Skip-gram souvent meilleur sur petits corpus." },
+      { tp: "TP4", difficulty: "moyen", q: "Qu'est-ce que la similarite cosinus entre deux vecteurs ?", options: ["Le nombre de dimensions", "Le produit scalaire normalise (angle entre vecteurs)", "La distance euclidienne", "La norme L2"], answer: 1, explanation: "Similarite cosinus = produit scalaire / (||u|| * ||v||). Proche de 1 = vecteurs similaires, proche de 0 = orthogonaux." },
+      { tp: "TP4", difficulty: "moyen", q: "Comment Word2Vec capture la semantique versus BoW ?", options: ["Aucune difference", "BoW compte, Word2Vec apprend des embeddings denses avec contexte", "Word2Vec plus lent", "BoW mieux en semantique"], answer: 1, explanation: "Word2Vec apprend des vecteurs denses ou les mots proches semantiquement sont proches dans l'espace." },
+      // TP4: Vectorisation - Difficile
+      { tp: "TP4", difficulty: "difficile", q: "Pourquoi Word2Vec et ses embeddings sont meilleurs que BoW pour la semantic ?", options: ["Pas de raison", "Embeddings captures le contexte global et les relations semantiques", "Ils ne le sont pas", "Depend du corpus"], answer: 1, explanation: "Word2Vec apprend via prediction et contexte, ce qui force l'apprentissage de relations semantiques subtiles." },
+      { tp: "TP4", difficulty: "difficile", q: "Qu'est-ce que PCA visualise pour les embeddings ?", options: ["Les erreurs", "Une projection 2D/3D qui preserve les distances relatives des embeddings", "Un histogramme", "La frequence des mots"], answer: 1, explanation: "PCA compresse les embeddings (souvent 300D) en 2D/3D tout en preservant (approximativement) les distances, pour visualiser les clusters." },
+      // Comprehension transversale
+      { tp: "Tous", difficulty: "moyen", q: "Quel est l'ordre typique d'un pipeline NLP complet ?", options: ["Vectorisation, pretraitement, classification", "Pretraitement, vectorisation, classification", "Classification, pretraitement, vectorisation", "Aucun ordre fixe"], answer: 1, explanation: "Pipeline classique : Nettoyage -> Tokenisation -> Normalisation -> Feature extraction (TF-IDF, Word2Vec) -> Model -> Predictions." },
+      { tp: "Tous", difficulty: "moyen", q: "Pourquoi evaluer la performance avec plusieurs metriques (precision, recall, F1) plutot que juste l'accuracy ?", options: ["Pour rien", "Accuracy seul peut etre trompeur, surtout avec donnees desequilibrees", "Les autres metriques ne servent a rien", "Juste pour compliquer"], answer: 1, explanation: "Si 95% des exemples sont negatifs et ton modele predit tout negatif, accuracy = 95% mais recall(positif) = 0%." },
+      { tp: "Tous", difficulty: "difficile", q: "Comment choisir entre stemming, lemmatisation et Word2Vec pour normaliser les termes ?", options: ["Aucun impact", "Stemming rapide mais brut, lemmatisation plus fine, Word2Vec capture semantique profonde", "Toujours stemming", "Toujours lemmatisation"], answer: 1, explanation: "Stemming pour rapidite, lemmatisation pour precision linguistique, Word2Vec pour relations semantiques complexes." },
+      { tp: "Tous", difficulty: "difficile", q: "Quelle est la relation entre TF-IDF et LSA ?", options: ["Aucune", "LSA projette TF-IDF via SVD pour extraire themes latents", "TF-IDF est base sur LSA", "Independants"], answer: 1, explanation: "Pipeline : Corpus -> TF-IDF matrice -> SVD -> LSA (dimension reduite). LSA trouve des concepts caches." },
+    ];
+
+    const stopWords = new Set([
+      "a", "an", "and", "are", "as", "at", "be", "been", "but", "by", "can", "de", "du", "et",
+      "for", "from", "has", "have", "i", "in", "is", "it", "la", "le", "les", "of", "on", "or",
+      "our", "the", "their", "to", "un", "une", "with", "we", "you", "they", "this", "that",
+      "were", "was", "will", "would", "my", "your", "his", "her", "its", "an", "the", "d", "l"
+    ]);
+
+    const positiveWords = new Set([
+      "good", "great", "excellent", "love", "loved", "recommend", "recommended", "perfect", "useful",
+      "amazing", "happy", "fantastic", "nice", "best", "enjoy", "positive", "satisfied", "brilliant"
+    ]);
+
+    const negativeWords = new Set([
+      "bad", "terrible", "awful", "hate", "hated", "poor", "disappointing", "useless", "worst",
+      "boring", "negative", "sad", "angry", "broken", "slow", "refund", "issue", "problem"
+    ]);
+
+    const lemmaMap = {
+      students: "student",
+      etudiants: "etudiant",
+      working: "work",
+      worked: "work",
+      works: "work",
+      travail: "travail",
+      travaillent: "travailler",
+      seriesement: "serieusement",
+      oranges: "orange",
+      books: "book",
+      children: "child",
+      mange: "manger",
+      manges: "manger",
+      mangent: "manger",
+      bought: "buy",
+      selling: "sell",
+      sells: "sell",
+      deposits: "deposit",
+      subscriptions: "subscription",
+    };
+
+    const cbowVectors = {
+      chat: [0.92, 0.12, 0.18],
+      chien: [0.88, 0.15, 0.24],
+      poisson: [0.18, 0.93, 0.11],
+      mange: [0.54, 0.46, 0.29],
+      jardin: [0.31, 0.24, 0.85],
+      livre: [0.14, 0.27, 0.91],
+      orange: [0.73, 0.20, 0.34],
+      tunis: [0.28, 0.18, 0.76],
+    };
+
+    const skipVectors = {
+      chat: [0.90, 0.16, 0.22],
+      chien: [0.86, 0.18, 0.27],
+      poisson: [0.20, 0.90, 0.15],
+      mange: [0.49, 0.52, 0.31],
+      jardin: [0.36, 0.28, 0.83],
+      livre: [0.18, 0.23, 0.88],
+      orange: [0.70, 0.24, 0.32],
+      tunis: [0.32, 0.15, 0.74],
+    };
+
+    const moduleTemplate = (module) => `
+      <article class="card" id="${module.id}">
+        <div class="card-head">
+          <div>
+            <span class="badge">${module.label}</span>
+            <h3>${module.title}</h3>
+          </div>
+        </div>
+        <p>${module.summary}</p>
+        <div class="chips">${module.focus.map((item) => `<span class="chip">${item}</span>`).join("")}</div>
+        <div class="card-grid">
+          <div class="mini">
+            <h4>Objectifs</h4>
+            <ul>${module.objectives.map((item) => `<li>${item}</li>`).join("")}</ul>
+          </div>
+          <div class="mini">
+            <h4>Notions clefs</h4>
+            <ul>${module.concepts.map((item) => `<li>${item}</li>`).join("")}</ul>
+          </div>
+        </div>
+        <div class="exercises">
+          ${module.exercises.map((exercise, index) => `
+            <details>
+              <summary>${index + 1}. ${exercise.question}</summary>
+              <div class="answer">${exercise.answer}</div>
+            </details>`).join("")}
+        </div>
+        <p><strong>Ce qu'il faut retenir:</strong> ${module.takeaway}</p>
+      </article>
+    `;
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function stripDiacritics(text) {
+      return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function normalizeText(text) {
+      return stripDiacritics(String(text))
+        .toLowerCase()
+        .replace(/<[^>]*>/g, " ")
+        .replace(/https?:\/\/\S+|www\.\S+/g, " ")
+        .replace(/[^\w\s'-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function tokenize(text) {
+      return normalizeText(text).split(" ").filter(Boolean);
+    }
+
+    function simpleStem(word) {
+      const rules = ["ments", "ment", "ations", "ation", "ing", "ed", "ly", "es", "s"];
+      for (const suffix of rules) {
+        if (word.length > 4 && word.endsWith(suffix)) {
+          return word.slice(0, -suffix.length);
+        }
+      }
+      return word;
+    }
+
+    function simpleLemma(word) {
+      return lemmaMap[word] || word;
+    }
+
+    function cosineSimilarity(left, right) {
+      const dot = left.reduce((sum, value, index) => sum + value * right[index], 0);
+      const normLeft = Math.sqrt(left.reduce((sum, value) => sum + value * value, 0));
+      const normRight = Math.sqrt(right.reduce((sum, value) => sum + value * value, 0));
+      return dot / (normLeft * normRight);
+    }
+
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let index = copy.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]];
+      }
+      return copy;
+    }
+
+    function renderChips(items) {
+      return items.map((item) => `<span class="chip">${escapeHtml(item)}</span>`).join("");
+    }
+
+    function renderBarChart(items, maxValue, colorClass = "bar-fill") {
+      return `
+        <div class="bar-chart">
+          ${items.map((item) => `
+              <div class="bar">
+                <span>${escapeHtml(item.label)}</span>
+                <div class="bar-track"><div class="${colorClass}" style="width:${Math.max(4, (item.value / maxValue) * 100)}%"></div></div>
+                <strong>${item.value.toFixed(2)}</strong>
+              </div>`).join("")}
+        </div>`;
+    }
+
+    function renderModules() {
+      document.getElementById("modules").innerHTML = modules.map(moduleTemplate).join("");
+    }
+
+    function preprocessLabMarkup() {
+      return `
+        <article class="lab">
+          <p class="section-kicker">TP2</p>
+          <h3>Simulation du pipeline de pretraitement</h3>
+          <p>Colle un texte brut, puis regarde le nettoyage, la tokenisation, le filtrage et la normalisation.</p>
+          <textarea id="preprocess-input">Orange has been selling internet subscriptions in France since 1994.</textarea>
+          <div class="lab-actions">
+            <button class="btn btn-primary" id="preprocess-run">Analyser le texte</button>
+            <button class="btn btn-secondary" id="preprocess-reset">Revenir au texte d'exemple</button>
+          </div>
+          <div class="lab-result" id="preprocess-output"></div>
+        </article>`;
+    }
+
+    function sentimentLabMarkup() {
+      return `
+        <article class="lab">
+          <p class="section-kicker">TP3</p>
+          <h3>Simulation de sentiment analysis</h3>
+          <p>Teste un avis et observe le score de sentiment calcule a partir d'un lexique simple.</p>
+          <textarea id="sentiment-input">Jadore ce produit, il est excellent et fonctionne parfaitement.</textarea>
+          <div class="lab-actions">
+            <button class="btn btn-primary" id="sentiment-run">Evaluer le sentiment</button>
+            <button class="btn btn-secondary" id="sentiment-reset">Exemple positif</button>
+          </div>
+          <div class="lab-result" id="sentiment-output"></div>
+        </article>`;
+    }
+
+    function vectorLabMarkup() {
+      return `
+        <article class="lab">
+          <p class="section-kicker">TP4</p>
+          <h3>Simulation BoW vs TF-IDF</h3>
+          <p>Une phrase par ligne. Le lab calcule un mini vocabulaire, les frequences et un TF-IDF pedagogique.</p>
+          <textarea id="vector-input">le chat mange du poisson\nle chien mange de la viande\nle chat dort</textarea>
+          <div class="lab-actions">
+            <button class="btn btn-primary" id="vector-run">Vectoriser</button>
+            <button class="btn btn-secondary" id="vector-reset">Revenir a l'exemple</button>
+          </div>
+          <div class="lab-result" id="vector-output"></div>
+        </article>`;
+    }
+
+    function embeddingLabMarkup() {
+      const words = Object.keys(cbowVectors);
+      return `
+        <article class="lab">
+          <p class="section-kicker">TP4</p>
+          <h3>Simulation des embeddings Word2Vec</h3>
+          <p>Le lab compare CBOW et Skip-gram avec un petit espace vectoriel pedagogique pour visualiser les voisinages de mots.</p>
+          <div class="lab-controls">
+            <select id="embedding-word">
+              ${words.map((word) => `<option value="${word}">${word}</option>`).join("")}
+            </select>
+          </div>
+          <div class="lab-result" id="embedding-output"></div>
+        </article>`;
+    }
+
+    function renderLabs() {
+      document.getElementById("labs-grid").innerHTML = [
+        preprocessLabMarkup(),
+        sentimentLabMarkup(),
+        vectorLabMarkup(),
+        embeddingLabMarkup(),
+      ].join("");
+
+      document.getElementById("preprocess-run").addEventListener("click", updatePreprocessLab);
+      document.getElementById("preprocess-reset").addEventListener("click", () => {
+        document.getElementById("preprocess-input").value = "Orange has been selling internet subscriptions in France since 1994.";
+        updatePreprocessLab();
+      });
+      document.getElementById("sentiment-run").addEventListener("click", updateSentimentLab);
+      document.getElementById("sentiment-reset").addEventListener("click", () => {
+        document.getElementById("sentiment-input").value = "Jadore ce produit, il est excellent et fonctionne parfaitement.";
+        updateSentimentLab();
+      });
+      document.getElementById("vector-run").addEventListener("click", updateVectorLab);
+      document.getElementById("vector-reset").addEventListener("click", () => {
+        document.getElementById("vector-input").value = "le chat mange du poisson\nle chien mange de la viande\nle chat dort";
+        updateVectorLab();
+      });
+      document.getElementById("embedding-word").addEventListener("change", updateEmbeddingLab);
+
+      updatePreprocessLab();
+      updateSentimentLab();
+      updateVectorLab();
+      updateEmbeddingLab();
+    }
+
+    function updatePreprocessLab() {
+      const text = document.getElementById("preprocess-input").value;
+      const normalized = normalizeText(text);
+      const tokens = normalized.split(" ").filter(Boolean);
+      const filtered = tokens.filter((token) => !stopWords.has(token));
+      const stems = filtered.map(simpleStem);
+      const lemmas = filtered.map(simpleLemma);
+
+      const result = `
+        <div class="result-grid">
+          <div class="result-row">
+            <div class="kv"><strong>Brut</strong><div>${escapeHtml(text)}</div></div>
+          </div>
+          <div class="result-row">
+            <div class="kv"><strong>Nettoye</strong><div>${escapeHtml(normalized)}</div></div>
+          </div>
+          <div class="result-row">
+            <div class="kv"><strong>Tokens</strong><div class="chips">${renderChips(tokens)}</div></div>
+          </div>
+          <div class="result-row">
+            <div class="kv"><strong>Sans stopwords</strong><div class="chips">${renderChips(filtered)}</div></div>
+          </div>
+          <div class="result-row">
+            <div class="kv"><strong>Stems</strong><div class="chips">${renderChips(stems)}</div></div>
+          </div>
+          <div class="result-row">
+            <div class="kv"><strong>Lemmes</strong><div class="chips">${renderChips(lemmas)}</div></div>
+          </div>
+          <div class="kv">
+            <strong>Lecture</strong>
+            <div>${filtered.length} tokens utiles gardes sur ${tokens.length} tokens totaux. Le nettoyage reduit le bruit avant la vectorisation.</div>
+          </div>
+        </div>`;
+
+      document.getElementById("preprocess-output").innerHTML = result;
+    }
+
+    function analyzeSentiment(text) {
+      const tokens = tokenize(text);
+      const positives = tokens.filter((token) => positiveWords.has(token));
+      const negatives = tokens.filter((token) => negativeWords.has(token));
+      const score = positives.length - negatives.length;
+      const label = score > 0 ? "positif" : score < 0 ? "negatif" : "neutre";
+      return { tokens, positives, negatives, score, label };
+    }
+
+    function updateSentimentLab() {
+      const text = document.getElementById("sentiment-input").value;
+      const analysis = analyzeSentiment(text);
+      const magnitude = Math.min(100, Math.abs(analysis.score) * 28 + 8);
+      const color = analysis.label === "positif" ? "var(--accent-2)" : analysis.label === "negatif" ? "var(--accent-3)" : "var(--accent)";
+
+      document.getElementById("sentiment-output").innerHTML = `
+        <div class="result-grid">
+          <div class="result-row">
+            <div class="kv"><strong>Score</strong><div>${analysis.score}</div></div>
+            <div class="kv"><strong>Label</strong><div style="color:${color}; font-weight:700">${analysis.label}</div></div>
+            <div class="kv"><strong>Tokens</strong><div>${analysis.tokens.length}</div></div>
+          </div>
+          <div class="kv">
+            <strong>Mots positifs detectes</strong>
+            <div class="chips">${renderChips(analysis.positives.length ? analysis.positives : ["aucun"])} </div>
+          </div>
+          <div class="kv">
+            <strong>Mots negatifs detectes</strong>
+            <div class="chips">${renderChips(analysis.negatives.length ? analysis.negatives : ["aucun"])} </div>
+          </div>
+          <div class="kv">
+            <strong>Signal du texte</strong>
+            <div class="bar-chart">
+              <div class="bar">
+                <span>Intensite</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${magnitude}%; background:${color}"></div></div>
+                <strong>${analysis.score}</strong>
+              </div>
+            </div>
+          </div>
+          <div class="kv">
+            <strong>Interpretation</strong>
+            <div>Le score est calcule par difference entre mots positifs et negatifs. C'est une simulation simple pour comprendre le principe du classement de sentiment avant un vrai modele supervise.</div>
+          </div>
+        </div>`;
+    }
+
+    function buildVocabulary(docs) {
+      const docTokens = docs.map((doc) => tokenize(doc).filter((token) => !stopWords.has(token)));
+      const vocab = [...new Set(docTokens.flat())];
+      const df = new Map(vocab.map((term) => [term, 0]));
+      for (const doc of docTokens) {
+        const seen = new Set(doc);
+        for (const term of seen) df.set(term, df.get(term) + 1);
+      }
+      const idf = new Map(vocab.map((term) => [term, Math.log((docTokens.length + 1) / (df.get(term) + 1)) + 1]));
+      const bow = docTokens.map((doc) => vocab.map((term) => doc.filter((token) => token === term).length));
+      const tfidf = docTokens.map((doc, docIndex) => vocab.map((term, termIndex) => bow[docIndex][termIndex] * idf.get(term)));
+      return { docTokens, vocab, bow, tfidf, idf };
+    }
+
+    function updateVectorLab() {
+      const docs = document.getElementById("vector-input").value.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+      const { docTokens, vocab, bow, tfidf } = buildVocabulary(docs);
+      const topTerms = vocab.map((term, index) => ({ term, score: tfidf[0]?.[index] || 0, count: bow[0]?.[index] || 0 })).sort((left, right) => right.score - left.score).slice(0, Math.min(6, vocab.length));
+      const previewTerms = vocab.slice(0, Math.min(8, vocab.length));
+      const bowHeader = previewTerms.map((term) => `<th>${escapeHtml(term)}</th>`).join("");
+      const bowRows = bow.map((row, index) => `<tr><td>Doc ${index + 1}</td>${previewTerms.map((_, termIndex) => `<td>${row[termIndex]}</td>`).join("")}</tr>`).join("");
+      const tfidfBars = topTerms.length ? renderBarChart(topTerms.map((item) => ({ label: item.term, value: item.score })), Math.max(...topTerms.map((item) => item.score)) || 1) : "<p>Aucun terme a afficher.</p>";
+
+      document.getElementById("vector-output").innerHTML = `
+        <div class="result-grid">
+          <div class="result-row">
+            <div class="kv"><strong>Documents</strong><div>${docs.length}</div></div>
+            <div class="kv"><strong>Vocabulaire</strong><div>${vocab.length}</div></div>
+            <div class="kv"><strong>Doc 1 tokens utiles</strong><div>${docTokens[0]?.length || 0}</div></div>
+          </div>
+          <div class="kv">
+            <strong>BoW mini matrice</strong>
+            <div style="overflow:auto">
+              <table class="mini-table">
+                <thead><tr><th>Doc</th>${bowHeader}</tr></thead>
+                <tbody>${bowRows}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="kv">
+            <strong>Top termes TF-IDF du document 1</strong>
+            ${tfidfBars}
+          </div>
+          <div class="kv">
+            <strong>Interpretation</strong>
+            <div>BoW compte les occurrences brutes tandis que TF-IDF repondere les mots rares. Dans le TP4, c'est exactement ce qui explique pourquoi TF-IDF est souvent plus informatif pour un modele lineaire.</div>
+          </div>
+        </div>`;
+    }
+
+    function scoreWordSimilarity(sourceVectors, targetWord) {
+      const targetVector = sourceVectors[targetWord];
+      return Object.entries(sourceVectors).filter(([word]) => word !== targetWord).map(([word, vector]) => ({ word, score: cosineSimilarity(targetVector, vector) })).sort((left, right) => right.score - left.score);
+    }
+
+    function updateEmbeddingLab() {
+      const word = document.getElementById("embedding-word").value;
+      const cbowRank = scoreWordSimilarity(cbowVectors, word);
+      const skipRank = scoreWordSimilarity(skipVectors, word);
+      const cbowTop = renderBarChart(cbowRank.slice(0, 5).map((item) => ({ label: item.word, value: item.score })), 1);
+      const skipTop = renderBarChart(skipRank.slice(0, 5).map((item) => ({ label: item.word, value: item.score })), 1);
+
+      document.getElementById("embedding-output").innerHTML = `
+        <div class="result-grid">
+          <div class="result-row">
+            <div class="kv"><strong>Mot central</strong><div>${word}</div></div>
+            <div class="kv"><strong>Type de modele</strong><div>simulation pedagogique</div></div>
+          </div>
+          <div class="card-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+            <div class="kv">
+              <strong>CBOW: plus proches voisins</strong>
+              ${cbowTop}
+            </div>
+            <div class="kv">
+              <strong>Skip-gram: plus proches voisins</strong>
+              ${skipTop}
+            </div>
+          </div>
+          <div class="kv">
+            <strong>Interpretation</strong>
+            <div>CBOW apprend a partir du contexte autour du mot central. Skip-gram fait l'inverse et essaie de predire le contexte a partir du mot cible. Dans un vrai jeu de donnees, ces deux approches ne produisent pas exactement le meme espace vectoriel.</div>
+          </div>
+        </div>`;
+    }
+
+    function renderGlossary() {
+      document.getElementById("glossary-grid").innerHTML = glossary.map((entry) => `
+          <article class="glossary-card">
+            <h3>${entry.term}</h3>
+            <p>${entry.definition}</p>
+          </article>`).join("");
+    }
+
+    const QUIZ_DEFAULT_MINUTES = 30;
+    const QUIZ_DEFAULT_COUNT = 20;
+    let quizTimerId = null;
+    let quizRemainingSeconds = QUIZ_DEFAULT_MINUTES * 60;
+    let quizCorrectionLocked = true;
+
+    function formatTime(seconds) {
+      const safe = Math.max(0, seconds);
+      const mm = String(Math.floor(safe / 60)).padStart(2, "0");
+      const ss = String(safe % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function stopQuizTimer() {
+      if (quizTimerId) {
+        clearInterval(quizTimerId);
+        quizTimerId = null;
+      }
+    }
+
+    function syncQuizTimerUi() {
+      const timerBadge = document.getElementById("quiz-timer");
+      const lockState = document.getElementById("quiz-lock-state");
+      const gradeBtn = document.getElementById("quiz-grade");
+      if (!timerBadge || !lockState || !gradeBtn) return;
+
+      timerBadge.textContent = `Temps restant: ${formatTime(quizRemainingSeconds)}`;
+      timerBadge.classList.toggle("urgent", quizRemainingSeconds <= 300);
+      lockState.textContent = quizCorrectionLocked
+        ? "Anti-triche: correction verrouillee avant la fin du chrono."
+        : "Correction deverrouillee: tu peux corriger maintenant.";
+      gradeBtn.disabled = quizCorrectionLocked;
+      gradeBtn.style.opacity = quizCorrectionLocked ? "0.55" : "1";
+      gradeBtn.style.cursor = quizCorrectionLocked ? "not-allowed" : "pointer";
+    }
+
+    function unlockQuizCorrection(message) {
+      quizCorrectionLocked = false;
+      syncQuizTimerUi();
+      if (message) {
+        document.getElementById("quiz-feedback").textContent = message;
+      }
+    }
+
+    function startQuizTimer(minutes) {
+      stopQuizTimer();
+      quizRemainingSeconds = Math.max(1, minutes) * 60;
+      quizCorrectionLocked = true;
+      document.getElementById("quiz-feedback").textContent = "Examen en cours. La correction est verrouillee jusqu'a la fin du temps.";
+      syncQuizTimerUi();
+
+      quizTimerId = setInterval(() => {
+        quizRemainingSeconds -= 1;
+        if (quizRemainingSeconds <= 0) {
+          quizRemainingSeconds = 0;
+          stopQuizTimer();
+          unlockQuizCorrection("Temps ecoule. Correction deverrouillee, tu peux corriger ton examen.");
+        } else {
+          syncQuizTimerUi();
+        }
+      }, 1000);
+    }
+
+    function finishQuizNow() {
+      stopQuizTimer();
+      quizRemainingSeconds = 0;
+      unlockQuizCorrection("Examen termine manuellement. Correction deverrouillee.");
+    }
+
+    function renderQuiz() {
+      stopQuizTimer();
+      quizRemainingSeconds = QUIZ_DEFAULT_MINUTES * 60;
+      quizCorrectionLocked = true;
+
+      const shuffledQuiz = shuffleArray(quizQuestions.map((item, index) => ({ item, index })));
+      const storedCount = Number(localStorage.getItem("nlp-quiz-count") || QUIZ_DEFAULT_COUNT);
+      const wantedCount = Math.min(Math.max(5, storedCount), shuffledQuiz.length);
+      const displayedQuiz = shuffledQuiz.slice(0, wantedCount);
+      const difficultiesSet = [...new Set(quizQuestions.map(q => q.difficulty))];
+      const tpSet = [...new Set(quizQuestions.map(q => q.tp))];
+      
+      document.getElementById("quiz-app").innerHTML = `
+        <div class="quiz-head">
+          <div>
+            <strong>Mode Examen Avancé</strong>
+            <p>Questions mélangées à chaque chargement, filtrées par TP et difficulté. Réponds sans regarder les corrections d'abord.</p>
+          </div>
+          <div style="display: grid; gap: 12px; margin: 16px 0;">
+            <div class="kv">
+              <strong>Filtre par TP:</strong>
+              <div class="chips" style="margin-top: 8px;">
+                <button class="chip filter-btn filter-all active" data-filter="all">Tous les TP</button>
+                ${tpSet.map(tp => `<button class="chip filter-btn" data-filter="tp-${tp}">${tp}</button>`).join("")}
+              </div>
+            </div>
+            <div class="kv">
+              <strong>Filtre par difficulté:</strong>
+              <div class="chips" style="margin-top: 8px;">
+                <button class="chip filter-btn filter-diff active" data-filter="diff-all">Toutes les difficultés</button>
+                ${difficultiesSet.map(d => `<button class="chip filter-btn filter-diff" data-filter="diff-${d}">${d.charAt(0).toUpperCase() + d.slice(1)}</button>`).join("")}
+              </div>
+            </div>
+            <div class="kv">
+              <strong>Nombre de questions:</strong>
+              <div class="chips" style="margin-top: 8px;">
+                <select id="quiz-count" style="max-width: 170px;">
+                  <option value="10" ${wantedCount === 10 ? "selected" : ""}>10 questions</option>
+                  <option value="15" ${wantedCount === 15 ? "selected" : ""}>15 questions</option>
+                  <option value="20" ${wantedCount === 20 ? "selected" : ""}>20 questions</option>
+                  <option value="30" ${wantedCount === 30 ? "selected" : ""}>30 questions</option>
+                  <option value="999" ${wantedCount > 30 ? "selected" : ""}>Max disponibles</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-actions" style="margin: 0;">
+            <button class="btn btn-secondary" id="quiz-mix">Mélanger les questions</button>
+          </div>
+          <div class="exam-toolbar">
+            <div class="exam-toolbar-row">
+              <label for="quiz-duration">Duree:</label>
+              <select id="quiz-duration" style="max-width: 170px;">
+                <option value="15">15 min</option>
+                <option value="30" selected>30 min</option>
+                <option value="45">45 min</option>
+                <option value="60">60 min</option>
+              </select>
+              <button class="btn btn-primary" id="quiz-start">Demarrer l'examen</button>
+              <button class="btn btn-secondary" id="quiz-finish">Terminer maintenant</button>
+              <button class="btn btn-secondary" id="quiz-print">Imprimer sujet</button>
+            </div>
+            <div class="exam-toolbar-row">
+              <span class="timer-pill" id="quiz-timer">Temps restant: 30:00</span>
+              <span class="small" id="quiz-lock-state">Anti-triche: correction verrouillee avant la fin du chrono.</span>
+            </div>
+          </div>
+          <div class="anti-cheat-note">Mode anti-triche actif: la correction reste bloquee jusqu'a la fin du minuteur ou jusqu'a "Terminer maintenant".</div>
+          <div class="progress"><span id="quiz-progress-bar"></span></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 12px;">
+            <div class="kv"><strong id="quiz-status">0 / ${displayedQuiz.length}</strong><div style="font-size:0.85rem; color: var(--muted);">reponses</div></div>
+            <div class="kv"><strong id="quiz-last-score">aucun</strong><div style="font-size:0.85rem; color: var(--muted);">dernier score</div></div>
+            <div class="kv"><strong id="quiz-difficulty-avg">-</strong><div style="font-size:0.85rem; color: var(--muted);">niveau moyen</div></div>
+          </div>
+        </div>
+        <div id="quiz-list" class="quiz-list"></div>
+        <div class="quiz-actions">
+          <button class="btn btn-primary" id="quiz-grade">Corriger mon examen</button>
+          <button class="btn btn-secondary" id="quiz-reset">Recommencer</button>
+        </div>
+        <div class="quiz-result" id="quiz-feedback">Réponds à toutes les questions puis clique sur la correction.</div>`;
+
+      const quizList = document.getElementById("quiz-list");
+    quizList.innerHTML = displayedQuiz.map(({ item, index }) => `
+          <article class="quiz-card" data-quiz-card="${index}" data-tp="${item.tp}" data-difficulty="${item.difficulty}">
+            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+              <span class="badge" style="font-size: 0.75rem;">${item.tp}</span>
+              <span class="badge" style="font-size: 0.75rem; background: ${item.difficulty === 'facile' ? 'rgba(99, 208, 200, 0.3)' : item.difficulty === 'moyen' ? 'rgba(244, 185, 66, 0.3)' : 'rgba(239, 111, 97, 0.3)'}; color: ${item.difficulty === 'facile' ? 'var(--accent-2)' : item.difficulty === 'moyen' ? 'var(--accent)' : 'var(--accent-3)'};">${item.difficulty}</span>
+            </div>
+            <h3>${index + 1}. ${item.q}</h3>
+            <div class="options">
+              ${item.options.map((option, optionIndex) => `
+                <label class="option">
+                  <input type="radio" name="q${index}" value="${optionIndex}">
+                  <span>${option}</span>
+                </label>`).join("")}
+            </div>
+            <div class="hidden quiz-explanation"><strong>Explication:</strong> ${item.explanation}</div>
+          </article>`).join("");
+
+      // Event listeners for filters
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const filterType = btn.getAttribute("data-filter");
+          if (filterType.startsWith("tp-") || filterType === "all") {
+            document.querySelectorAll(".filter-btn:not(.filter-diff)").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+          } else {
+            document.querySelectorAll(".filter-diff").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+          }
+          filterQuizCards();
+        });
+      });
+
+      quizList.addEventListener("change", updateQuizProgress);
+      document.getElementById("quiz-grade").addEventListener("click", gradeQuiz);
+      document.getElementById("quiz-reset").addEventListener("click", resetQuiz);
+      document.getElementById("quiz-mix").addEventListener("click", renderQuiz);
+      document.getElementById("quiz-count").addEventListener("change", (event) => {
+        const nextCount = Number(event.target.value || QUIZ_DEFAULT_COUNT);
+        localStorage.setItem("nlp-quiz-count", String(nextCount));
+        renderQuiz();
+      });
+      document.getElementById("quiz-start").addEventListener("click", () => {
+        const minutes = Number(document.getElementById("quiz-duration").value || QUIZ_DEFAULT_MINUTES);
+        startQuizTimer(minutes);
+      });
+      document.getElementById("quiz-finish").addEventListener("click", finishQuizNow);
+      document.getElementById("quiz-print").addEventListener("click", () => window.print());
+      const stored = localStorage.getItem("nlp-revision-last-score");
+      document.getElementById("quiz-last-score").textContent = stored ? stored : "aucun";
+      updateQuizProgress();
+      syncQuizTimerUi();
+    }
+
+    function filterQuizCards() {
+      const activeTpFilter = document.querySelector(".filter-btn:not(.filter-diff).active")?.getAttribute("data-filter");
+      const activeDiffFilter = document.querySelector(".filter-diff.active")?.getAttribute("data-filter");
+      
+      const selectedTp = activeTpFilter === "all" ? null : activeTpFilter?.replace("tp-", "");
+      const selectedDiff = activeDiffFilter === "diff-all" ? null : activeDiffFilter?.replace("diff-", "");
+      
+      document.querySelectorAll(".quiz-card").forEach(card => {
+        const cardTp = card.getAttribute("data-tp");
+        const cardDiff = card.getAttribute("data-difficulty");
+        
+        const tpMatch = !selectedTp || cardTp === selectedTp;
+        const diffMatch = !selectedDiff || cardDiff === selectedDiff;
+        
+        card.style.display = (tpMatch && diffMatch) ? "" : "none";
+      });
+      updateQuizProgress();
+    }
+
+    function updateQuizProgress() {
+      const visibleCards = [...document.querySelectorAll(".quiz-card")].filter(c => c.style.display !== "none");
+      const answered = visibleCards.reduce((count, card) => {
+        const index = Number(card.getAttribute("data-quiz-card"));
+        const checked = document.querySelector(`input[name="q${index}"]:checked`);
+        return count + (checked ? 1 : 0);
+      }, 0);
+      
+      document.getElementById("quiz-status").textContent = `${answered} / ${visibleCards.length}`;
+      document.getElementById("quiz-progress-bar").style.width = `${visibleCards.length > 0 ? (answered / visibleCards.length) * 100 : 0}%`;
+    }
+
+    function gradeQuiz() {
+      if (quizCorrectionLocked) {
+        document.getElementById("quiz-feedback").textContent = "Correction verrouillee: attends la fin du minuteur ou clique sur 'Terminer maintenant'.";
+        return;
+      }
+
+      const visibleCards = [...document.querySelectorAll(".quiz-card")].filter(c => c.style.display !== "none");
+      let score = 0;
+      const stats = {};
+      
+      visibleCards.forEach((card) => {
+        const index = Number(card.getAttribute("data-quiz-card"));
+        const tp = card.getAttribute("data-tp");
+        const difficulty = card.getAttribute("data-difficulty");
+        
+        if (!stats[tp]) stats[tp] = { facile: {c:0, t:0}, moyen: {c:0, t:0}, difficile: {c:0, t:0} };
+        stats[tp][difficulty].t += 1;
+        
+        const question = quizQuestions[index];
+        const options = [...card.querySelectorAll(".option")];
+        const checked = card.querySelector(`input[name="q${index}"]:checked`);
+        const selected = checked ? Number(checked.value) : null;
+        
+        options.forEach((option) => option.classList.remove("correct", "wrong"));
+        if (selected === question.answer) { 
+          score += 1;
+          stats[tp][difficulty].c += 1;
+        }
+        options.forEach((option) => {
+          const input = option.querySelector("input");
+          const inputValue = Number(input.value);
+          if (inputValue === question.answer) option.classList.add("correct");
+          else if (checked && input.checked && inputValue !== question.answer) option.classList.add("wrong");
+        });
+      });
+      
+      const percent = visibleCards.length > 0 ? Math.round((score / visibleCards.length) * 100) : 0;
+      localStorage.setItem("nlp-revision-last-score", `${score}/${visibleCards.length} (${percent}%)`);
+      document.getElementById("quiz-last-score").textContent = `${score}/${visibleCards.length} (${percent}%)`;
+      
+      const advice = percent >= 90 ? "✨ Excellent! Tu es pret pour l'examen. Focus sur les details techniques." 
+        : percent >= 80 ? "👍 Tres bon niveau. Revois TF-IDF, Word2Vec et les metriques." 
+        : percent >= 70 ? "⚠️ Solide, mais consolide pretraitement, POS tagging et vectorisation." 
+        : percent >= 60 ? "📚 Reprends les bases: stopwords, stemming, lemmatisation, confusion matrix." 
+        : "🔴 Commence par les concepts fondamentaux: tokenisation, normalisation, BoW vs TF-IDF.";
+      
+      const statsHtml = Object.entries(stats).map(([tp, diffStats]) => {
+        const correct = Object.values(diffStats).reduce((sum, d) => sum + d.c, 0);
+        const total = Object.values(diffStats).reduce((sum, d) => sum + d.t, 0);
+        const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+        return `<li>${tp}: ${correct}/${total} (${pct}%) 
+          - Facile: ${diffStats.facile.c}/${diffStats.facile.t} | 
+          Moyen: ${diffStats.moyen.c}/${diffStats.moyen.t} | 
+          Difficile: ${diffStats.difficile.c}/${diffStats.difficile.t}</li>`;
+      }).join("");
+      
+      const explanations = visibleCards.map(card => {
+        const index = Number(card.getAttribute("data-quiz-card"));
+        const question = quizQuestions[index];
+        return `<li><strong>Q${index + 1}:</strong> ${question.explanation}</li>`;
+      }).join("");
+      
+      document.getElementById("quiz-feedback").innerHTML = `
+        <div class="result-grid">
+          <div class="result-row">
+            <div class="kv"><strong>Score final</strong><div>${score} / ${visibleCards.length}</div></div>
+            <div class="kv"><strong>Pourcentage</strong><div>${percent}%</div></div>
+            <div class="kv"><strong>Niveau</strong><div>${percent >= 80 ? '⭐ Avancé' : percent >= 60 ? '⭐ Intermediate' : '⭐ Beginner'}</div></div>
+          </div>
+          <div class="kv"><strong>Diagnostic Personnel</strong><div>${advice}</div></div>
+          <div class="kv">
+            <strong>Analyse par TP et Difficulté</strong>
+            <ul>${statsHtml}</ul>
+          </div>
+          <div class="kv">
+            <strong>Points d'amélioration (relire les corrections)</strong>
+            <ul>${explanations}</ul>
+          </div>
+        </div>`;
+    }
+
+    function resetQuiz() {
+      stopQuizTimer();
+      const defaultDuration = Number(document.getElementById("quiz-duration")?.value || QUIZ_DEFAULT_MINUTES);
+      quizRemainingSeconds = defaultDuration * 60;
+      quizCorrectionLocked = true;
+      document.querySelectorAll('input[type="radio"]').forEach((input) => { input.checked = false; });
+      document.querySelectorAll(".option").forEach((option) => option.classList.remove("correct", "wrong"));
+      document.querySelectorAll(".quiz-explanation").forEach((explanation) => explanation.classList.add("hidden"));
+      document.getElementById("quiz-feedback").textContent = "Réponds à toutes les questions puis clique sur la correction.";
+      updateQuizProgress();
+      syncQuizTimerUi();
+    }
+
+    function initNlpGuidedPath() {
+      const steps = [...document.querySelectorAll("[data-nlp-step]")];
+      const prev = document.getElementById("nlp-prev");
+      const next = document.getElementById("nlp-next");
+      const index = document.getElementById("nlp-guide-index");
+      if (!steps.length || !prev || !next || !index) return;
+
+      let current = 0;
+      const render = () => {
+        steps.forEach((step, i) => step.classList.toggle("active", i === current));
+        index.textContent = `Etape ${current + 1} / ${steps.length}`;
+        prev.disabled = current === 0;
+        next.textContent = current === steps.length - 1 ? "Recommencer" : "Suivant";
+      };
+
+      prev.addEventListener("click", () => {
+        current = Math.max(0, current - 1);
+        render();
+      });
+      next.addEventListener("click", () => {
+        current = current === steps.length - 1 ? 0 : current + 1;
+        render();
+      });
+      render();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderModules();
+      renderLabs();
+      renderGlossary();
+      renderQuiz();
+      initNlpGuidedPath();
+    });
+  </script>
+</body>
+</html>

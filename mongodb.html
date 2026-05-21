@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MongoDB Master Revision - Mode Expert</title>
+  <meta name="description" content="Revision MongoDB complete et avancee: architecture, modelisation, requetes avancees, aggregation pipeline, indexation, transactions, securite, QCM examen et completage de mots.">
+  <style>
+    :root {
+      --bg: #061913;
+      --bg-soft: #0b241b;
+      --panel: rgba(9, 28, 21, 0.85);
+      --panel-2: rgba(15, 40, 30, 0.9);
+      --ink: #eefcf6;
+      --muted: #b3d8ca;
+      --line: rgba(179, 216, 202, 0.2);
+      --accent: #48d597;
+      --accent-2: #ffd166;
+      --accent-3: #f28482;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(72, 213, 151, 0.24), transparent 24%),
+        radial-gradient(circle at 88% 0%, rgba(255, 209, 102, 0.16), transparent 22%),
+        radial-gradient(circle at 82% 76%, rgba(242, 132, 130, 0.12), transparent 28%),
+        linear-gradient(180deg, #04110d 0%, var(--bg) 35%, #030c09 100%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .shell {
+      width: min(1220px, calc(100% - 28px));
+      margin: 0 auto;
+      padding-bottom: 70px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(3, 12, 9, 0.82);
+      backdrop-filter: blur(6px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #062017;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), #8bf3c8);
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav a {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      transition: 150ms ease;
+    }
+
+    .nav a:hover {
+      color: var(--ink);
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .hero {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 8px);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main {
+      padding: 30px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    h1, h2, h3 { margin: 0; }
+
+    h1 {
+      margin-top: 12px;
+      font-size: clamp(2rem, 4.4vw, 4rem);
+      line-height: 1;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .lead {
+      margin: 14px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 68ch;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 45px;
+      border-radius: 999px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+
+    .btn:hover { opacity: 0.92; }
+
+    .btn-primary {
+      color: #06301f;
+      background: linear-gradient(135deg, var(--accent), #9effd3);
+    }
+
+    .btn-secondary {
+      color: var(--ink);
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .metric {
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 14px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .metric span { color: var(--muted); line-height: 1.5; }
+
+    .section { margin-top: 26px; }
+
+    .section-head { margin-bottom: 14px; }
+
+    .kicker {
+      margin: 0;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .section-head h2 {
+      margin-top: 8px;
+      font-size: clamp(1.45rem, 3vw, 2.35rem);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .section-head p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 86ch;
+    }
+
+    .grid-2, .grid-3 { display: grid; gap: 14px; }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h3 { margin-bottom: 8px; }
+
+    .card p, .card li {
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    .card ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 10px;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .code {
+      display: block;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #071a13;
+      color: #d4ffec;
+      overflow: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      white-space: pre;
+    }
+
+    .exam-wrap, .cloze-wrap {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-2);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .exam-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      margin: 10px 0 16px;
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #8cf3c9);
+      transition: width 200ms ease;
+    }
+
+    .question {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    .question h4 {
+      margin: 0 0 8px;
+      line-height: 1.45;
+      font-size: 1rem;
+    }
+
+    .opts { display: grid; gap: 8px; }
+
+    .opt {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+    }
+
+    .opt.correct { border-color: rgba(72, 213, 151, 0.8); background: rgba(72, 213, 151, 0.12); }
+    .opt.wrong { border-color: rgba(242, 132, 130, 0.8); background: rgba(242, 132, 130, 0.12); }
+
+    .feedback {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      color: var(--muted);
+      border-left: 3px solid var(--accent);
+      background: rgba(72, 213, 151, 0.08);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 11px;
+      background: #061a13;
+      color: var(--ink);
+      padding: 10px 11px;
+      font: inherit;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: rgba(72, 213, 151, 0.75);
+      box-shadow: 0 0 0 3px rgba(72, 213, 151, 0.16);
+    }
+
+    .cloze-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      margin-top: 10px;
+    }
+
+    .cloze-sentence {
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 0.98rem;
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 90px;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.5);
+      text-align: center;
+      color: var(--accent-2);
+      padding: 0 5px;
+      margin: 0 3px;
+      font-weight: 700;
+    }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+    }
+
+    .exam-toolbar {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+      margin-bottom: 8px;
+    }
+
+    .exam-toolbar-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .timer-pill.urgent {
+      border-color: rgba(242, 132, 130, 0.85);
+      background: rgba(242, 132, 130, 0.16);
+      color: #ffd7d6;
+    }
+
+    .anti-cheat-note {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent-2);
+      border-radius: 10px;
+      background: rgba(255, 209, 102, 0.12);
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+    .guide-wrap {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .guide-step {
+      display: none;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px;
+    }
+    .guide-step.active { display: block; }
+    .guide-controls {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .guide-index {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer {
+      margin-top: 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      padding: 14px 16px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .topbar { border-radius: 18px; }
+    }
+
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 16px, 1220px); }
+      .hero-main, .hero-side, .card, .exam-wrap, .cloze-wrap { padding: 14px; }
+      .question h4 { font-size: 0.96rem; }
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+      .topbar, .hero, #roadmap, #advanced, #cloze, #sources, footer, .row, .anti-cheat-note {
+        display: none !important;
+      }
+      .section, .exam-wrap {
+        margin-top: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        color: #111 !important;
+      }
+      .question, .opt, .result-box, .feedback {
+        background: #fff !important;
+        color: #111 !important;
+        border-color: rgba(0, 0, 0, 0.2) !important;
+        box-shadow: none !important;
+      }
+      .feedback, #examResult {
+        display: none !important;
+      }
+      .question {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark">M</span>
+        <span>MongoDB Master Revision</span>
+      </div>
+      <nav class="nav">
+        <a href="index.html">Retour NLP</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#advanced">Avance</a>
+        <a href="#exam">QCM Examen</a>
+        <a href="#cloze">Completage</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <article class="panel hero-main">
+        <p class="tag">Cours + TP + QCM + niveau avance</p>
+        <h1>Revision MongoDB complete, propre et orientee examen</h1>
+        <p class="lead">
+          Cette page est une synthese experte des supports MongoDB du dossier: initiation, modelisation,
+          requetes avancees, pipelines d'aggregation, optimisation via index, transactions, replication,
+          sharding et securite. Tu peux reviser vite, puis basculer en simulation complete type examen.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#exam">Lancer simulation examen</a>
+          <a class="btn btn-secondary" href="#cloze">Faire completage de mots</a>
+          <a class="btn btn-secondary" href="fiche_revision_finale_nlp_mongo.pdf" target="_blank" rel="noopener noreferrer">Fiche PDF finale</a>
+        </div>
+      </article>
+
+      <aside class="panel hero-side">
+        <div class="metric">
+          <strong>6 blocs</strong>
+          <span>architecture, data modeling, CRUD avance, aggregation, perf, ops</span>
+        </div>
+        <div class="metric">
+          <strong>30 QCM</strong>
+          <span>banque melangee avec difficulte progressive et explications</span>
+        </div>
+        <div class="metric">
+          <strong>12 clozes</strong>
+          <span>completage de mots et notions critiques a memoriser</span>
+        </div>
+        <div class="metric">
+          <strong>Niveau Pro</strong>
+          <span>focus decisions d'architecture et optimisation orientee production</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section" id="mongo-starter">
+      <div class="section-head">
+        <p class="kicker">Debutant total</p>
+        <h2>MongoDB explique simplement, avec la logique des TP</h2>
+        <p>Si tu n'as jamais touche MongoDB, lis d'abord cette section. Elle suit la meme progression que les TP: comprendre le modele, manipuler les donnees, puis faire des requetes avancees.</p>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>1) Comprendre le modele document</h3>
+          <p>MongoDB stocke des documents (objet JSON enrichi). Une collection est un ensemble de documents du meme domaine.</p>
+          <div class="code">// Exemple document etudiant
+{
+  _id: ObjectId("..."),
+  nom: "Aymen",
+  niveau: "M1",
+  modules: ["NLP", "BD"]
+}</div>
+          <ul>
+            <li>Table SQL ~= Collection MongoDB</li>
+            <li>Ligne SQL ~= Document MongoDB</li>
+            <li>Colonne SQL ~= Champ MongoDB</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>2) Les commandes TP de base (CRUD)</h3>
+          <p>Les TP commencent toujours par ces actions: inserer, lire, mettre a jour, supprimer.</p>
+          <div class="code">db.etudiants.insertOne({ nom: "Ines", niveau: "L3" })
+db.etudiants.find({ niveau: "L3" })
+db.etudiants.updateOne({ nom: "Ines" }, { $set: { niveau: "M1" } })
+db.etudiants.deleteOne({ nom: "Ines" })</div>
+        </article>
+
+        <article class="card">
+          <h3>3) Passage au niveau TP2: requetes avancees</h3>
+          <p>Ensuite on apprend a filtrer mieux, agreger et modeliser correctement.</p>
+          <div class="chip-row">
+            <span class="chip">$match</span>
+            <span class="chip">$group</span>
+            <span class="chip">$sort</span>
+            <span class="chip">$lookup</span>
+            <span class="chip">Index</span>
+          </div>
+          <div class="mini" style="margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.03);">
+            Regle TP importante: reduire le volume d'abord ($match), puis seulement calculer ($group).
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>4) Comment devenir autonome apres lecture</h3>
+          <ul>
+            <li>Savoir expliquer embedding vs referencing avec un cas concret.</li>
+            <li>Lire un explain() et detecter COLLSCAN.</li>
+            <li>Ecrire un pipeline simple de bout en bout.</li>
+            <li>Choisir un index compose coherent avec la requete.</li>
+            <li>Comprendre pourquoi on evite les transactions longues.</li>
+          </ul>
+        </article>
+      </div>
+
+      <article class="guide-wrap">
+        <p class="kicker">Parcours debutant guide</p>
+        <h3 style="margin: 6px 0 10px;">Mode TP accompagne: avance etape par etape</h3>
+        <div class="guide-step active" data-mongo-step="0">
+          <h4>Etape 1: Creer une base et inserer des documents</h4>
+          <p>Dans les TP, on commence par creer une collection et inserer des donnees test pour comprendre la structure.</p>
+          <div class="code">use universite
+db.etudiants.insertMany([
+  { nom: "Sami", niveau: "L3", age: 21 },
+  { nom: "Meriem", niveau: "M1", age: 23 }
+])</div>
+        </div>
+        <div class="guide-step" data-mongo-step="1">
+          <h4>Etape 2: Lire et filtrer</h4>
+          <p>Ensuite, on apprend a interroger proprement les donnees.</p>
+          <div class="code">db.etudiants.find({ niveau: "M1" }, { nom: 1, _id: 0 })
+db.etudiants.find({ age: { $gte: 22 } })</div>
+        </div>
+        <div class="guide-step" data-mongo-step="2">
+          <h4>Etape 3: Mettre a jour et modeliser</h4>
+          <p>On ajuste les documents et on choisit embed/reference selon le besoin de lecture.</p>
+          <div class="code">db.etudiants.updateOne(
+  { nom: "Sami" },
+  { $set: { niveau: "M1" }, $addToSet: { modules: "MongoDB" } }
+)</div>
+        </div>
+        <div class="guide-step" data-mongo-step="3">
+          <h4>Etape 4: Aggregation + optimisation</h4>
+          <p>Derniere etape TP: agregations et indexes pour performance.</p>
+          <div class="code">db.notes.aggregate([
+  { $match: { semestre: 2 } },
+  { $group: { _id: "$module", moyenne: { $avg: "$note" } } },
+  { $sort: { moyenne: -1 } }
+])
+db.notes.createIndex({ semestre: 1, module: 1 })</div>
+        </div>
+        <div class="guide-controls">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="mongo-prev">Precedent</button>
+            <button class="btn btn-primary" id="mongo-next">Suivant</button>
+          </div>
+          <div class="guide-index" id="mongo-guide-index">Etape 1 / 4</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="roadmap">
+      <div class="section-head">
+        <p class="kicker">Roadmap Expert</p>
+        <h2>Les themes a maitriser avant l'examen MongoDB</h2>
+        <p>Chaque bloc reprend les points qui reviennent souvent en TP et en evaluation: choix de schema, requetes complexes, performance et resilience.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <h3>1) Architecture NoSQL Document</h3>
+          <p>Comprendre pourquoi MongoDB stocke des documents BSON et comment ce modele influence latence, scalabilite et flexibilite.</p>
+          <div class="chip-row">
+            <span class="chip">BSON</span>
+            <span class="chip">Collection</span>
+            <span class="chip">Replica Set</span>
+            <span class="chip">Primary/Secondary</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>2) Modelisation et Design</h3>
+          <p>Choisir embedding vs referencing selon cardinalite, frequence des lectures et besoins transactionnels.</p>
+          <ul>
+            <li>One-to-few: embedding souvent ideal.</li>
+            <li>One-to-many massif: referencing + index.</li>
+            <li>Many-to-many: collections reliees + pipelines.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>3) CRUD Avance et Operateurs</h3>
+          <p>Utiliser correctement projection, update operators et filtres composes pour eviter les scans inutiles.</p>
+          <div class="code">db.orders.find(
+  { status: { $in: ["PAID", "SHIPPED"] }, total: { $gte: 100 } },
+  { customerId: 1, total: 1, status: 1, _id: 0 }
+)</div>
+        </article>
+
+        <article class="card">
+          <h3>4) Aggregation Pipeline</h3>
+          <p>Maitriser l'ordre des stages pour reduire le volume le plus tot possible.</p>
+          <div class="code">db.sales.aggregate([
+  { $match: { country: "TN", year: 2025 } },
+  { $group: { _id: "$product", revenue: { $sum: "$amount" } } },
+  { $sort: { revenue: -1 } },
+  { $limit: 5 }
+])</div>
+        </article>
+
+        <article class="card">
+          <h3>5) Indexation et Performance</h3>
+          <p>Lire explain plans, detecter COLLSCAN, choisir compound index selon prefix rule.</p>
+          <ul>
+            <li>Index compose: ordre des champs crucial.</li>
+            <li>Index partiel: utile sur sous-ensemble frequent.</li>
+            <li>TTL index: nettoyage automatique des donnees temporaires.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>6) Transactions, Securite, Sharding</h3>
+          <p>Transactions multi-documents, role-based access control, choix de shard key pour distribuer charge et donnees.</p>
+          <div class="chip-row">
+            <span class="chip">ACID</span>
+            <span class="chip">RBAC</span>
+            <span class="chip">Shard Key</span>
+            <span class="chip">Balancing</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="advanced">
+      <div class="section-head">
+        <p class="kicker">Fiche Avancee</p>
+        <h2>Patterns attendus dans les questions difficiles</h2>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Decision Embedding vs Referencing</h3>
+          <p>Regle pratique: embed quand le sous-document est lu en meme temps que le parent et reste de taille maitrisee. Reference quand reutilisation multi-parents ou croissance non borne.</p>
+          <div class="code">// Example: embed addresses in customer for read-heavy profile
+{
+  _id: ObjectId("..."),
+  name: "Aymen",
+  addresses: [
+    { city: "Sfax", zip: "3000", label: "home" },
+    { city: "Tunis", zip: "1002", label: "work" }
+  ]
+}</div>
+        </article>
+
+        <article class="card">
+          <h3>Pipeline Optimisation Rules</h3>
+          <ul>
+            <li>Mettre $match le plus tot possible.</li>
+            <li>Utiliser $project pour reduire colonnes intermediaires.</li>
+            <li>Eviter $unwind precoce si non necessaire.</li>
+            <li>Combiner $sort + $limit pour top-k performant.</li>
+          </ul>
+          <div class="code">db.logs.aggregate([
+  { $match: { level: "ERROR", ts: { $gte: ISODate("2026-01-01") } } },
+  { $project: { service: 1, code: 1, ts: 1 } },
+  { $group: { _id: { service: "$service", code: "$code" }, c: { $sum: 1 } } },
+  { $sort: { c: -1 } }
+])</div>
+        </article>
+
+        <article class="card">
+          <h3>Index Prefix Rule (important examen)</h3>
+          <p>Si tu as index { a: 1, b: 1, c: -1 }, MongoDB peut l'utiliser efficacement pour filtres sur a, sur a+b, sur a+b+c, mais pas directement sur b seul sans a.</p>
+          <div class="chip-row">
+            <span class="chip">Good: {a}</span>
+            <span class="chip">Good: {a,b}</span>
+            <span class="chip">Good: {a,b,c}</span>
+            <span class="chip">Weak: {b,c}</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Transactions et Cout</h3>
+          <p>Les transactions multi-documents sont puissantes mais couteuses. En modelisation NoSQL, on prefere souvent concevoir des aggregates coherents pour limiter leur usage.</p>
+          <ul>
+            <li>Utiliser session + withTransaction quand integrite inter-documents critique.</li>
+            <li>Limiter duree transaction pour eviter contentions.</li>
+            <li>Toujours penser idempotence lors des retries.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="exam">
+      <div class="section-head">
+        <p class="kicker">Simulation Complete</p>
+        <h2>QCM examen MongoDB avec correction detaillee</h2>
+        <p>Selectionne une difficulte, genere un examen melange, puis corrige avec feedback conceptuel.</p>
+      </div>
+
+      <div class="exam-wrap">
+        <div class="exam-top">
+          <div>
+            <strong>Mode examen</strong>
+            <div class="small">20 questions tirees d'une banque de 30.</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-secondary" id="easyBtn">Facile</button>
+            <button class="btn btn-secondary" id="mixBtn">Melange</button>
+            <button class="btn btn-secondary" id="hardBtn">Difficile</button>
+            <button class="btn btn-primary" id="regenBtn">Nouveau sujet</button>
+          </div>
+        </div>
+
+        <div class="small" id="meta">Difficulte: Melange</div>
+        <div class="exam-toolbar">
+          <div class="exam-toolbar-row">
+            <label for="questionCount">Questions:</label>
+            <select id="questionCount" style="max-width: 180px;">
+              <option value="10">10</option>
+              <option value="15">15</option>
+              <option value="20" selected>20</option>
+              <option value="25">25</option>
+              <option value="30">30</option>
+            </select>
+            <label for="examDuration">Duree:</label>
+            <select id="examDuration" style="max-width: 180px;">
+              <option value="15">15 min</option>
+              <option value="30" selected>30 min</option>
+              <option value="45">45 min</option>
+              <option value="60">60 min</option>
+            </select>
+            <button class="btn btn-primary" id="startExamBtn">Demarrer l'examen</button>
+            <button class="btn btn-secondary" id="finishExamBtn">Terminer maintenant</button>
+            <button class="btn btn-secondary" id="printExamBtn">Imprimer sujet</button>
+          </div>
+          <div class="exam-toolbar-row">
+            <span class="timer-pill" id="examTimer">Temps restant: 30:00</span>
+            <span class="small" id="examLockState">Anti-triche: correction verrouillee avant la fin du chrono.</span>
+          </div>
+        </div>
+        <div class="anti-cheat-note">Mode anti-triche actif: la correction est bloquee jusqu'a la fin du temps ou jusqu'a "Terminer maintenant".</div>
+        <div class="progress"><span id="progressBar"></span></div>
+
+        <div id="examList"></div>
+
+        <div class="row">
+          <button class="btn btn-primary" id="gradeBtn">Corriger l'examen</button>
+          <button class="btn btn-secondary" id="resetBtn">Reinitialiser</button>
+        </div>
+
+        <div class="result-box" id="examResult">Score: -</div>
+      </div>
+    </section>
+
+    <section class="section" id="cloze">
+      <div class="section-head">
+        <p class="kicker">Completage de Mots</p>
+        <h2>Exercices de remplissage pour ancrer les notions cle</h2>
+        <p>Chaque phrase contient un mot technique manquant. Complete, corrige, puis revise les reponses fausses.</p>
+      </div>
+      <div class="cloze-wrap">
+        <div id="clozeList"></div>
+        <div class="row">
+          <button class="btn btn-primary" id="checkClozeBtn">Verifier mes reponses</button>
+          <button class="btn btn-secondary" id="newClozeBtn">Nouvelles phrases</button>
+        </div>
+        <div class="result-box" id="clozeResult">Resultat: -</div>
+      </div>
+    </section>
+
+    <section class="section" id="sources">
+      <div class="section-head">
+        <p class="kicker">Sources PDF</p>
+        <h2>Documents utilises dans ton dossier</h2>
+        <p>Liens directs vers les supports MongoDB et QCM pour comparer rapidement avec la fiche de revision.</p>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Supports MongoDB</h3>
+          <ul>
+            <li><a href="../mongo/1-Cours%2BTP_MongoDB_initation.pdf" target="_blank" rel="noopener noreferrer">Cours + TP MongoDB initiation</a></li>
+            <li><a href="../mongo/2-Cours-TP_Modelisation_Requetes_Avancees.pdf" target="_blank" rel="noopener noreferrer">Modelisation et Requetes Avancees</a></li>
+            <li><a href="../mongo/Correction-TP2_Modelisation_Requetes_Avancees.pdf" target="_blank" rel="noopener noreferrer">Correction TP2 Modelisation/Requetes</a></li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>QCM du dossier</h3>
+          <ul>
+            <li><a href="../mongo/QCM_MongoDB_Redis.pdf" target="_blank" rel="noopener noreferrer">QCM MongoDB + Redis</a></li>
+            <li><a href="../mongo/TP_Recap.pdf" target="_blank" rel="noopener noreferrer">TP Recap</a></li>
+            <li><a href="../mongo/TP_Recap1_2.pdf" target="_blank" rel="noopener noreferrer">TP Recap 1/2</a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>MongoDB Master Revision - Edition avancee</span>
+      <span>Source: supports PDF MongoDB du dossier + format examen interactif</span>
+    </footer>
+  </div>
+
+  <script>
+    const questionBank = [
+      { d: "facile", q: "Quel composant recoit toutes les ecritures dans un replica set MongoDB ?", o: ["Secondary", "Arbiter", "Primary", "Router"], a: 2, e: "Le Primary recoit les ecritures, les Secondary repliquent." },
+      { d: "facile", q: "Le format de stockage natif des documents MongoDB est :", o: ["JSON brut", "BSON", "CSV", "Parquet"], a: 1, e: "MongoDB stocke en BSON, extension binaire de JSON." },
+      { d: "facile", q: "Quel operateur sert a filtrer une liste de valeurs ?", o: ["$sum", "$in", "$avg", "$inc"], a: 1, e: "$in teste l'appartenance a un ensemble." },
+      { d: "facile", q: "Quel stage pipeline limite le nombre de documents ?", o: ["$match", "$limit", "$group", "$lookup"], a: 1, e: "$limit coupe le flux de documents." },
+      { d: "facile", q: "Quel index supprime automatiquement les documents expires ?", o: ["Text", "TTL", "Sparse", "Hashed"], a: 1, e: "TTL index supprime selon une date et un delai." },
+      { d: "facile", q: "Quel operateur incremente une valeur numerique ?", o: ["$set", "$inc", "$push", "$unset"], a: 1, e: "$inc ajoute une quantite a un champ numerique." },
+      { d: "facile", q: "Dans une requete find, le second argument sert surtout a :", o: ["trier", "projecter les champs", "supprimer", "indexer"], a: 1, e: "Le 2e argument de find est la projection." },
+      { d: "facile", q: "Quel stage pipeline fusionne avec une autre collection ?", o: ["$project", "$lookup", "$sort", "$facet"], a: 1, e: "$lookup realise une jointure de type left outer." },
+
+      { d: "moyen", q: "Pourquoi placer $match tot dans un pipeline d'aggregation ?", o: ["Pour forcer RAM", "Pour reduire le volume de donnees le plus tot", "Pour changer schema", "Pour desactiver index"], a: 1, e: "Moins de documents en entree des stages suivants = pipeline plus rapide." },
+      { d: "moyen", q: "Avec index {a:1,b:1,c:-1}, quel filtre beneficie du prefixe ?", o: ["{b:2}", "{a:1,b:2}", "{c:3}", "{b:2,c:3}"], a: 1, e: "La regle du prefixe commence par a, puis b, puis c." },
+      { d: "moyen", q: "Quand choisir referencing plutot que embedding ?", o: ["Quand sous-doc tres petit", "Quand donnees partagables et potentiellement volumineuses", "Toujours", "Jamais"], a: 1, e: "Referencing est preferable pour elements partages et croissance non bornee." },
+      { d: "moyen", q: "Quel risque majeur d'un shard key mal choisi ?", o: ["Compression excessive", "Data skew et hotspots", "Perte de schema", "Suppression automatique"], a: 1, e: "Une mauvaise cle de sharding provoque des partitions desequilibrees." },
+      { d: "moyen", q: "Quel outil aide a verifier si une requete fait COLLSCAN ?", o: ["db.stats()", "explain()", "validate()", "aggregate().pretty()"], a: 1, e: "explain() montre plan et type de scan." },
+      { d: "moyen", q: "Que fait $unwind sur un champ tableau ?", o: ["Compresse", "Duplique un document par element du tableau", "Trie", "Indexe"], a: 1, e: "$unwind transforme chaque element de tableau en document distinct." },
+      { d: "moyen", q: "Quel index est adapte aux recherches plein texte natives ?", o: ["2dsphere", "text", "compound", "ttl"], a: 1, e: "L'index text active les operateurs de recherche textuelle." },
+      { d: "moyen", q: "Dans updateOne, quel operateur ajoute a un tableau ?", o: ["$addToSet", "$mul", "$rename", "$pullAll"], a: 0, e: "$addToSet ajoute sans dupliquer une valeur deja presente." },
+      { d: "moyen", q: "Quel niveau garantit que la lecture voit les ecritures majoritaires ?", o: ["local", "majority", "available", "linearizable toujours"], a: 1, e: "readConcern majority lit des donnees confirmees par majorite." },
+
+      { d: "difficile", q: "Pourquoi une transaction longue peut degrader le cluster ?", o: ["Aucun effet", "Verrous/ressources gardes plus longtemps et retries", "Index supprimes", "Sharding desactive"], a: 1, e: "Transactions longues augmentent contention et cout de validation." },
+      { d: "difficile", q: "Quel compromis classique entre embedding et referencing est vrai ?", o: ["Embedding supprime tout besoin d'index", "Referencing reduit duplication mais ajoute jointures applicatives ou $lookup", "Aucun compromis", "Embedding impossible en MongoDB"], a: 1, e: "Referencing limite redondance mais peut couter en lecture." },
+      { d: "difficile", q: "Dans un cluster sharde, mongos sert principalement a :", o: ["stocker donnees", "router les requetes vers les shards", "ecrire l'oplog", "gerer indexes locaux seulement"], a: 1, e: "mongos est le routeur logique du cluster." },
+      { d: "difficile", q: "Quelle strategie aide a limiter la taille memoire d'un $group couteux ?", o: ["Ajouter $project inutile", "Filtrer en amont avec $match et reduire cardinalite", "Forcer $unwind partout", "Eviter indexes"], a: 1, e: "On reduit d'abord les donnees avant le regroupement." },
+      { d: "difficile", q: "Quel scenarion justifie readConcern linearizable ?", o: ["Analytics offline", "Lecture strictement coherente apres ecriture critique", "Batch ETL", "Cache warming"], a: 1, e: "linearizable vise la coherence stricte mais avec cout plus eleve." },
+      { d: "difficile", q: "Pourquoi index partiel peut etre superieur a index global ?", o: ["Toujours plus rapide", "Moins de taille et maintenance ciblee sur requetes frequentes", "Ignore ecriture", "Incompatible find"], a: 1, e: "Un index partiel couvre seulement les docs utiles." },
+      { d: "difficile", q: "Si une requete trie sur date desc puis filtre userId, index le plus defensible ?", o: ["{date:-1}", "{userId:1,date:-1}", "{date:-1,userId:1} toujours", "aucun"], a: 1, e: "Le filtre selectif userId en premier est souvent meilleur; verifier via explain." },
+      { d: "difficile", q: "Quel symptome peut indiquer un anti-pattern de document trop gros ?", o: ["Lecture plus simple", "Approche du document limit et updates frequentes couteuses", "Moins d'I/O", "Plus de shard balance"], a: 1, e: "Documents trop larges degradent perf et maintenabilite." },
+      { d: "difficile", q: "Quel objectif principal de l'oplog dans replica set ?", o: ["Compresser JSON", "Propager les operations du primary vers secondaries", "Stocker indexes", "Executer backup"], a: 1, e: "L'oplog est le journal de replication." },
+      { d: "difficile", q: "Dans un pipeline, quel stage permet plusieurs sous-pipelines paralleles ?", o: ["$graphLookup", "$facet", "$bucket", "$densify"], a: 1, e: "$facet execute des analyses paralleles sur le meme flux." },
+      { d: "difficile", q: "Quel risque avec $lookup massif non indexe ?", o: ["Impossible techniquement", "Explosion de cout CPU/memoire et latence", "Suppression de collection", "Rollback automatique"], a: 1, e: "Toujours indexer les champs de jointure pour eviter cout prohibitif." },
+      { d: "difficile", q: "Quand utiliser writeConcern majority est critique ?", o: ["Test local sans importance", "Quand la durabilite sur panne de noeud est essentielle", "Lecture de cache", "Toujours inutile"], a: 1, e: "majority augmente la robustesse d'ecriture en cas de failover." }
+    ];
+
+    const clozeBank = [
+      { t: "MongoDB stocke les documents au format ____.", a: "bson" },
+      { t: "Le noeud qui accepte les ecritures dans un replica set est le ____.", a: "primary" },
+      { t: "L'operateur ____ incremente un champ numerique.", a: "$inc" },
+      { t: "Dans un pipeline, ____ reduit le nombre de documents en entree.", a: "$match" },
+      { t: "L'index ____ supprime automatiquement les documents expires.", a: "ttl" },
+      { t: "Avec index {a:1,b:1}, filtrer sur b sans a viole la regle de ____.", a: "prefixe" },
+      { t: "Le composant routeur d'un cluster sharde est ____.", a: "mongos" },
+      { t: "Le stage ____ sert a joindre une autre collection.", a: "$lookup" },
+      { t: "Pour de la coherence forte sur lecture critique, readConcern ____ est utilise.", a: "linearizable" },
+      { t: "Le journal de replication d'un replica set s'appelle ____.", a: "oplog" },
+      { t: "Une transaction multi-documents vise les proprietes ____.", a: "acid" },
+      { t: "Le stage ____ execute plusieurs sous-pipelines en parallele.", a: "$facet" },
+      { t: "Un scan de collection complet affiche souvent ____ dans explain.", a: "collscan" },
+      { t: "L'approche de modelisation consistant a inclure un sous-document est ____.", a: "embedding" }
+    ];
+
+    const examList = document.getElementById("examList");
+    const progressBar = document.getElementById("progressBar");
+    const examResult = document.getElementById("examResult");
+    const meta = document.getElementById("meta");
+
+    const EXAM_DEFAULT_MINUTES = 30;
+    const EXAM_DEFAULT_QUESTION_COUNT = 20;
+    let examTimerId = null;
+    let examRemainingSeconds = EXAM_DEFAULT_MINUTES * 60;
+    let examCorrectionLocked = true;
+
+    let mode = "mix";
+    let examQuestions = [];
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function formatTime(seconds) {
+      const safe = Math.max(0, seconds);
+      const mm = String(Math.floor(safe / 60)).padStart(2, "0");
+      const ss = String(safe % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function stopExamTimer() {
+      if (examTimerId) {
+        clearInterval(examTimerId);
+        examTimerId = null;
+      }
+    }
+
+    function syncExamTimerUi() {
+      const timer = document.getElementById("examTimer");
+      const lock = document.getElementById("examLockState");
+      const grade = document.getElementById("gradeBtn");
+      if (!timer || !lock || !grade) return;
+
+      timer.textContent = `Temps restant: ${formatTime(examRemainingSeconds)}`;
+      timer.classList.toggle("urgent", examRemainingSeconds <= 300);
+      lock.textContent = examCorrectionLocked
+        ? "Anti-triche: correction verrouillee avant la fin du chrono."
+        : "Correction deverrouillee: tu peux corriger.";
+      grade.disabled = examCorrectionLocked;
+      grade.style.opacity = examCorrectionLocked ? "0.55" : "1";
+      grade.style.cursor = examCorrectionLocked ? "not-allowed" : "pointer";
+    }
+
+    function unlockExamCorrection(message) {
+      examCorrectionLocked = false;
+      syncExamTimerUi();
+      if (message) {
+        examResult.textContent = message;
+      }
+    }
+
+    function startExamTimer(minutes) {
+      stopExamTimer();
+      examRemainingSeconds = Math.max(1, minutes) * 60;
+      examCorrectionLocked = true;
+      examResult.textContent = "Examen en cours. Correction verrouillee jusqu'a la fin du temps.";
+      syncExamTimerUi();
+
+      examTimerId = setInterval(() => {
+        examRemainingSeconds -= 1;
+        if (examRemainingSeconds <= 0) {
+          examRemainingSeconds = 0;
+          stopExamTimer();
+          unlockExamCorrection("Temps ecoule. Correction deverrouillee.");
+        } else {
+          syncExamTimerUi();
+        }
+      }, 1000);
+    }
+
+    function finishExamNow() {
+      stopExamTimer();
+      examRemainingSeconds = 0;
+      unlockExamCorrection("Examen termine manuellement. Correction deverrouillee.");
+    }
+
+    function pickQuestions() {
+      let pool;
+      if (mode === "easy") {
+        pool = questionBank.filter((q) => q.d !== "difficile");
+      } else if (mode === "hard") {
+        pool = questionBank.filter((q) => q.d !== "facile");
+      } else {
+        pool = questionBank;
+      }
+      const requestedCount = Number(document.getElementById("questionCount")?.value || EXAM_DEFAULT_QUESTION_COUNT);
+      examQuestions = shuffle(pool).slice(0, Math.min(requestedCount, pool.length));
+      renderExam();
+    }
+
+    function renderExam() {
+      stopExamTimer();
+      examRemainingSeconds = EXAM_DEFAULT_MINUTES * 60;
+      examCorrectionLocked = true;
+
+      examList.innerHTML = "";
+      examQuestions.forEach((q, idx) => {
+        const box = document.createElement("article");
+        box.className = "question";
+        box.dataset.idx = String(idx);
+
+        const h = document.createElement("h4");
+        h.textContent = `${idx + 1}. [${q.d.toUpperCase()}] ${q.q}`;
+        box.appendChild(h);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        q.o.forEach((label, i) => {
+          const line = document.createElement("label");
+          line.className = "opt";
+          line.innerHTML = `<input type="radio" name="q${idx}" value="${i}"> <span>${label}</span>`;
+          opts.appendChild(line);
+        });
+
+        box.appendChild(opts);
+        examList.appendChild(box);
+      });
+      progressBar.style.width = "0%";
+      examResult.textContent = "Score: -";
+      meta.textContent = `Difficulte: ${mode === "mix" ? "Melange" : mode === "easy" ? "Facile+Moyen" : "Moyen+Difficile"} | Questions: ${examQuestions.length}`;
+      syncExamTimerUi();
+    }
+
+    function gradeExam() {
+      if (examCorrectionLocked) {
+        examResult.textContent = "Correction verrouillee: attends la fin du minuteur ou clique sur 'Terminer maintenant'.";
+        return;
+      }
+
+      let correct = 0;
+      examQuestions.forEach((q, idx) => {
+        const container = examList.querySelector(`article[data-idx='${idx}']`);
+        const opts = [...container.querySelectorAll(".opt")];
+        opts.forEach((o) => {
+          o.classList.remove("correct", "wrong");
+        });
+
+        const selected = container.querySelector(`input[name='q${idx}']:checked`);
+        const choice = selected ? Number(selected.value) : -1;
+
+        opts[q.a].classList.add("correct");
+        if (choice === q.a) {
+          correct += 1;
+        } else if (choice >= 0) {
+          opts[choice].classList.add("wrong");
+        }
+
+        let fb = container.querySelector(".feedback");
+        if (!fb) {
+          fb = document.createElement("div");
+          fb.className = "feedback";
+          container.appendChild(fb);
+        }
+        fb.textContent = `Correction: ${q.e}`;
+      });
+
+      const score = Math.round((correct / examQuestions.length) * 100);
+      progressBar.style.width = `${score}%`;
+      examResult.textContent = `Score: ${correct}/${examQuestions.length} (${score}%)`;
+    }
+
+    function resetExam() {
+      stopExamTimer();
+      const selectedMinutes = Number(document.getElementById("examDuration")?.value || EXAM_DEFAULT_MINUTES);
+      examRemainingSeconds = selectedMinutes * 60;
+      examCorrectionLocked = true;
+      examList.querySelectorAll("input[type='radio']").forEach((i) => {
+        i.checked = false;
+      });
+      examList.querySelectorAll(".opt").forEach((o) => o.classList.remove("correct", "wrong"));
+      examList.querySelectorAll(".feedback").forEach((f) => f.remove());
+      progressBar.style.width = "0%";
+      examResult.textContent = "Score: -";
+      syncExamTimerUi();
+    }
+
+    document.getElementById("easyBtn").addEventListener("click", () => { mode = "easy"; pickQuestions(); });
+    document.getElementById("mixBtn").addEventListener("click", () => { mode = "mix"; pickQuestions(); });
+    document.getElementById("hardBtn").addEventListener("click", () => { mode = "hard"; pickQuestions(); });
+    document.getElementById("regenBtn").addEventListener("click", pickQuestions);
+    document.getElementById("questionCount").addEventListener("change", pickQuestions);
+    document.getElementById("gradeBtn").addEventListener("click", gradeExam);
+    document.getElementById("resetBtn").addEventListener("click", resetExam);
+    document.getElementById("startExamBtn").addEventListener("click", () => {
+      const minutes = Number(document.getElementById("examDuration").value || EXAM_DEFAULT_MINUTES);
+      startExamTimer(minutes);
+    });
+    document.getElementById("finishExamBtn").addEventListener("click", finishExamNow);
+    document.getElementById("printExamBtn").addEventListener("click", () => window.print());
+
+    function initMongoGuidedPath() {
+      const steps = [...document.querySelectorAll("[data-mongo-step]")];
+      const prev = document.getElementById("mongo-prev");
+      const next = document.getElementById("mongo-next");
+      const index = document.getElementById("mongo-guide-index");
+      if (!steps.length || !prev || !next || !index) return;
+
+      let current = 0;
+      const render = () => {
+        steps.forEach((step, i) => step.classList.toggle("active", i === current));
+        index.textContent = `Etape ${current + 1} / ${steps.length}`;
+        prev.disabled = current === 0;
+        next.textContent = current === steps.length - 1 ? "Recommencer" : "Suivant";
+      };
+
+      prev.addEventListener("click", () => {
+        current = Math.max(0, current - 1);
+        render();
+      });
+      next.addEventListener("click", () => {
+        current = current === steps.length - 1 ? 0 : current + 1;
+        render();
+      });
+      render();
+    }
+
+    const clozeList = document.getElementById("clozeList");
+    const clozeResult = document.getElementById("clozeResult");
+    let currentCloze = [];
+
+    function renderCloze() {
+      currentCloze = shuffle(clozeBank).slice(0, 12);
+      clozeList.innerHTML = "";
+      currentCloze.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "cloze-item";
+        card.dataset.idx = String(idx);
+
+        const sentence = item.t.replace("____", `<span class='blank'>${idx + 1}</span>`);
+        card.innerHTML = `<p class="cloze-sentence">${sentence}</p><div class="row"><input type="text" placeholder="Reponse ${idx + 1}" data-answer="${item.a}"></div>`;
+        clozeList.appendChild(card);
+      });
+      clozeResult.textContent = "Resultat: -";
+    }
+
+    function checkCloze() {
+      let good = 0;
+      const inputs = [...clozeList.querySelectorAll("input[type='text']")];
+      inputs.forEach((input) => {
+        const expected = (input.dataset.answer || "").trim().toLowerCase();
+        const got = input.value.trim().toLowerCase();
+        if (got === expected) {
+          good += 1;
+          input.style.borderColor = "rgba(72, 213, 151, 0.85)";
+          input.style.background = "rgba(72, 213, 151, 0.1)";
+        } else {
+          input.style.borderColor = "rgba(242, 132, 130, 0.85)";
+          input.style.background = "rgba(242, 132, 130, 0.1)";
+        }
+      });
+      const pct = Math.round((good / inputs.length) * 100);
+      clozeResult.textContent = `Resultat: ${good}/${inputs.length} (${pct}%)`;
+    }
+
+    document.getElementById("checkClozeBtn").addEventListener("click", checkCloze);
+    document.getElementById("newClozeBtn").addEventListener("click", renderCloze);
+
+    pickQuestions();
+    renderCloze();
+    initMongoGuidedPath();
+  </script>
+</body>
+</html>
